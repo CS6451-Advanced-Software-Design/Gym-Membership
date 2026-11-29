@@ -39,13 +39,13 @@ For the other services, instead of reading memberships themselves:
 
 | Service | Requests |
 | --- | --- |
-| Member | `GET /members?email=`, `POST /members` |
-| Billing | `POST /invoices/first-month {membershipId, joined}`, `POST /invoices/final {membershipId}`, `POST /referral-credits {membershipId}`, `POST /arrears-payments {membershipId}`, `GET /memberships/{id}/invoices` |
+| Member (DineshReddy) | `GET /members?email=` (a list of 0 or 1 members, each with `memberId`), `POST /members` with the applicant's name, email, studentId, employer and familyId (the member, same `memberId` for a returning email) |
+| Billing (Chirag) | `POST /invoices/first-month {membershipId, joined}`, `POST /invoices/final {membershipId}`, `POST /referral-credits {membershipId}`, `POST /arrears-payments {membershipId}`, `GET /memberships/{id}/invoices` |
 
-The Billing requests are the contract for the Billing service, written out on `HttpBilling`. Invoices use the JSON the monolith already returned for `GET /memberships/{id}/invoices`.
+These requests are the contract for the Member and Billing services, written out on `HttpMemberDirectory` and `HttpBilling`. Invoices use the JSON the monolith already returned for `GET /memberships/{id}/invoices`.
 
 If Member or Billing doesn't answer within 2 s, the request gets a 503 problem. A sign-up that reaches Billing and fails removes its membership again (a compensating step), so the applicant can retry.
 
 ## Switching the gateway over
 
-`MEMBER_URI` and `MEMBERSHIP_URI` stay on the monolith until the Billing service exists, then move together: sign-up creates members and needs Billing for the first charge. At the same switch, Scheduling and Attendance need to read memberships from the API above, because the monolith's own copy stops changing.
+`MEMBERSHIP_URI` stays on the monolith until the Member service (DineshReddy) and the Billing service (Chirag) exist: sign-up registers the member with one and needs the first charge from the other. `MEMBER_URI` moves at the same time, since sign-up is what creates members. At the same switch, Scheduling and Attendance need to read memberships from the API above, because the monolith's own copy stops changing.
