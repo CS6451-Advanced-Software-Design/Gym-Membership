@@ -1,6 +1,6 @@
-# Chen's method on the Member and Membership part
+# Chen's method on the Membership part
 
-Working diagrams for porting Dhruv's Part 1 code (sign up, freeze/unfreeze, cancel, pay arrears, daily checks, plans) with Chen, Li & Li (2017). Ovals are operations (verbs), rectangles are data (nouns), as in the paper's purified DFD. Data stores (the JSON files) and external entities (the member, the card, the clock) are left out (§III-A). The code is in `code/microservices/member` and `code/microservices/membership`.
+Working diagrams for porting Dhruv's Part 1 code (sign up, freeze/unfreeze, cancel, pay arrears, daily checks, plans) with Chen, Li & Li (2017). Ovals are operations (verbs), rectangles are data (nouns), as in the paper's purified DFD. Data stores (the JSON files) and external entities (the member, the card, the clock) are left out (§III-A). The code is in `code/microservices/membership`. In the Part 2 split, the Member service is DineshReddy's and Billing is Chirag's; they appear here because Membership's data flows reach them.
 
 ## Step 1: purified DFD (manual)
 
@@ -74,7 +74,7 @@ flowchart LR
 
 | # | Candidate | Part 1 code |
 | --- | --- | --- |
-| C1 | register member + member | `Member`, `MemberRepository`, the first lines of `signUp()` |
+| C1 | register member + member | `Member`, `MemberRepository`, the first lines of `signUp()`; Member service (DineshReddy) |
 | C2 | create plan + plan | `Plan` and its four subclasses, `PlanFactory` |
 | C3 | check eligibility + eligibility decision | `Plan.checkEligible`, `StudentPlan` |
 | C4 | manage membership lifecycle + membership | `Membership`, the five states, `MembershipStateFactory`, the daily checks |
@@ -89,23 +89,23 @@ Eight candidates from one feature: the fine granularity the paper's own case stu
 
 | Service | Candidates | Why these belong together |
 | --- | --- | --- |
-| **Member** | C1 | the only producer of *member*; everyone else only reads it |
-| **Membership** | C2, C3, C4 | a plan has no store and nobody else creates one; eligibility only exists to open a membership; both always change with the lifecycle |
+| Member (DineshReddy) | C1 | the only producer of *member*; everyone else only reads it |
+| **Membership (Dhruv)** | C2, C3, C4 | a plan has no store and nobody else creates one; eligibility only exists to open a membership; both always change with the lifecycle |
 | Billing (Chirag) | C5, C6, C7 | invoices, payments and credits are all money on one account |
 | none | C8 | a service that only writes a log line is a nano-service, so each service keeps the notification adapter |
 
 ```mermaid
 flowchart LR
-    gateway[API gateway]
-    subgraph memberSvc [Member service]
+    gateway[API gateway: Chirag]
+    subgraph memberSvc [Member service: DineshReddy]
         C1([register member + member])
     end
-    subgraph membershipSvc [Membership service]
+    subgraph membershipSvc [Membership service: Dhruv]
         C2([create plan + plan])
         C3([check eligibility + decision])
         C4([manage lifecycle + membership])
     end
-    subgraph billingSvc [Billing service]
+    subgraph billingSvc [Billing service: Chirag]
         C5([bill membership + invoice])
         C6([charge card + payment result])
         C7([credit referral + credit])
