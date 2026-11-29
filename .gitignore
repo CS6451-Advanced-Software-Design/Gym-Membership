@@ -17,6 +17,8 @@ node_modules/
 
 # JSON files the running app writes
 code/monolith/data/
+# and each microservice, when run on its own without Docker
+code/microservices/*/data/
 # Where the monolith kept them before it moved into code/monolith; old checkouts still have it
 code/data/
 
