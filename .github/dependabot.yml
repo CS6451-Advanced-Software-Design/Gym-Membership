@@ -6,6 +6,6 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: maven
-    directory: /code
+    directory: /monolith
     schedule:
       interval: weekly

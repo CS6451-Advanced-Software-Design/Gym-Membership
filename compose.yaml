@@ -14,7 +14,7 @@ x-healthcheck: &healthcheck
 services:
   gateway:
     build:
-      context: services
+      context: microservices
       args:
         SERVICE: gateway
     ports:
@@ -30,9 +30,9 @@ services:
       monolith:
         condition: service_healthy
 
-  # The Part 1 monolith from code/, unchanged. It serves every route no service has taken over yet
+  # The Part 1 monolith from monolith/, unchanged. It serves every route no service has taken over yet
   monolith:
-    build: code
+    build: monolith
     volumes:
       - monolith-data:/data
     healthcheck: *healthcheck

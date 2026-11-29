@@ -1,6 +1,6 @@
 # Services (Part 2)
 
-The Part 1 monolith in [code/](../code), split into microservices behind an API gateway. One Maven module per service; [pom.xml](pom.xml) only pins versions (Spring Boot 4.1.2, Spring Cloud 2025.1.5), so no service depends on another's code.
+The Part 1 monolith in [monolith/](../monolith), split into microservices behind an API gateway. One Maven module per service; [pom.xml](pom.xml) only pins versions (Spring Boot 4.1.2, Spring Cloud 2025.1.5), so no service depends on another's code.
 
 ```mermaid
 flowchart LR
@@ -35,14 +35,14 @@ Routes are in [RouteConfiguration](gateway/src/main/java/gym/gateway/RouteConfig
 
 ## Add your service
 
-1. Create `services/<name>/` with a `pom.xml` whose parent is `gym:services` (copy [gateway/pom.xml](gateway/pom.xml) and swap the dependencies), and add `<module><name></module>` to [pom.xml](pom.xml).
+1. Create `microservices/<name>/` with a `pom.xml` whose parent is `gym:services` (copy [gateway/pom.xml](gateway/pom.xml) and swap the dependencies), and add `<module><name></module>` to [pom.xml](pom.xml).
 2. Use package `gym.<name>`, `server.port=${PORT:808x}` from the table, and expose `/actuator/health` (add `spring-boot-starter-actuator`).
 3. Add a block to [compose.yaml](../compose.yaml), and point the gateway's `<NAME>_URI` at it:
 
    ```yaml
    billing:
      build:
-       context: services
+       context: microservices
        args:
          SERVICE: billing
      volumes:
@@ -55,7 +55,7 @@ Routes are in [RouteConfiguration](gateway/src/main/java/gym/gateway/RouteConfig
 
 ## Logging
 
-The monolith logged every use-case call through its Interceptor ([`gym.interceptor`](../code/src/main/java/gym/interceptor)). That point no longer sees a whole request, so the same pattern now sits in the gateway ([`gym.gateway.interceptor`](gateway/src/main/java/gym/gateway/interceptor)) and logs every routed request:
+The monolith logged every use-case call through its Interceptor ([`gym.interceptor`](../monolith/src/main/java/gym/interceptor)). That point no longer sees a whole request, so the same pattern now sits in the gateway ([`gym.gateway.interceptor`](gateway/src/main/java/gym/gateway/interceptor)) and logs every routed request:
 
 ```
 call   POST /billing-runs -> billing
