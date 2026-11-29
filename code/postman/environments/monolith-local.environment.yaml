@@ -1,0 +1,7 @@
+name: monolith-local
+values:
+  - key: baseUrl
+    value: 'http://localhost:8081'
+    enabled: true
+    type: default
+    description: The monolith on this machine, started with docker compose up --build monolith from code/, or PORT=8081 ./mvnw spring-boot:run

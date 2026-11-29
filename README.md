@@ -6,7 +6,7 @@ A monolithic (package-by-layer MVC + Hexagonal, with Interceptor) business tier 
 
 **The report:** the [final report PDF](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/releases/download/report-latest/report.pdf) is built from [report/sections](report/sections). Each release has the report as it stood at that version.
 
-**Try it, no setup needed:** the app is live at https://gym-monolith.up.railway.app, which opens its Swagger UI. The public [Postman workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api) has every endpoint, documented from the code, and sends to the live app by default. Pick the **mock** environment for Postman's saved examples, or **local** for the app on your machine. See [code/monolith/README.md](code/monolith/README.md#postman).
+**Try it, no setup needed:** the app is live at https://gym-monolith.up.railway.app, which opens its Swagger UI. The public [Postman workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api) has every endpoint, documented from the code, and sends to the live app by default. Pick the **mock** environment for Postman's saved examples, or the environment for the version you run: **monolith-local**, **microservices-local**, **monolith-prod** or **microservices-prod**. See [code/monolith/README.md](code/monolith/README.md#postman).
 
 ![Booking a class, in the public Postman workspace, with its saved example response](report/screenshots/postman.png)
 
@@ -21,7 +21,7 @@ Both versions start with one command, from [code/](code), with Docker running:
 
 Both answer the same URLs. Until every service is built, the microservices version also starts the monolith, which serves the routes no service has taken over yet (see [code/microservices](code/microservices/README.md#run-it)). `docker compose down` stops either one; add `-v` to delete their data too.
 
-Without Docker, the monolith also runs with `./mvnw spring-boot:run` from [code/monolith](code/monolith/README.md#running-it), on port 8080.
+Without Docker, the monolith also runs with `PORT=8081 ./mvnw spring-boot:run` from [code/monolith](code/monolith/README.md#running-it). The same Postman collection works with both, through the environments in [code/postman](code/postman).
 
 ## Team
 
@@ -39,8 +39,9 @@ See [report/roles.md](report/roles.md) for the full role split.
 | Folder | What lives there |
 | --- | --- |
 | [report/](report) | Everything for the report: write-ups, diagrams, diary, GenAI log, plans |
-| [code/monolith/](code/monolith) | Part 1, the monolith, kept as submitted: the Spring Boot project, the OpenAPI spec and Postman collections, JSON data |
+| [code/monolith/](code/monolith) | Part 1, the monolith, kept as submitted: the Spring Boot project and its JSON data |
 | [code/microservices/](code/microservices) | Part 2: the microservices and the API gateway in front of them, one Maven module each. [compose.yaml](code/compose.yaml) runs them all |
+| [code/postman/](code/postman) | The Postman collection, OpenAPI spec and environments, shared by both versions: one environment each for the monolith and the microservices, locally and live |
 
 ## Documents
 

@@ -4,10 +4,10 @@ name: Monolith
 # changes; Part 2 has its own workflow, microservices.yml
 on:
   pull_request:
-    paths: ['code/monolith/**', '.github/workflows/monolith.yml']
+    paths: ['code/monolith/**', 'code/postman/**', '.github/workflows/monolith.yml']
   push:
     branches: [main]
-    paths: ['code/monolith/**', '.github/workflows/monolith.yml']
+    paths: ['code/monolith/**', 'code/postman/**', '.github/workflows/monolith.yml']
 
 # A newer push to the same branch cancels the run it replaces
 concurrency:

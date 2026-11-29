@@ -13,9 +13,10 @@ info:
   version: "1.0"
 servers:
 - url: https://gym-monolith.up.railway.app
-  description: "The live app on Railway, deployed from main"
-- url: http://localhost:8080
-  description: The app started with ./mvnw spring-boot:run
+  description: "The live monolith on Railway, deployed from main"
+- url: http://localhost:8081
+  description: "The monolith on this machine: docker compose up --build monolith from\
+    \ code/"
 tags:
 - name: Memberships
   description: "Signs members up and takes their memberships through their lifecycle.\

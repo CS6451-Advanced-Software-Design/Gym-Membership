@@ -5,7 +5,7 @@ The Part 1 app, kept as submitted. Part 2 is beside it in [../microservices](../
 | Path | What goes there |
 | --- | --- |
 | `pom.xml`, `mvnw`, `src/` | The Spring Boot project (see [tech-stack.md](../../report/tech-stack.md#setting-up-the-project)) |
-| `postman/` | Our simulated front end: the OpenAPI spec and the Postman collection generated from it, see [Postman](#postman) |
+| [`../postman/`](../postman) | Our simulated front end, shared with the microservices since both answer the same URLs: the OpenAPI spec, the Postman collection generated from it, and an environment per version. See [Postman](#postman) |
 | `data/` | The JSON files behind the repository adapters, created when the app first saves something. Not committed |
 
 ## Running it
@@ -16,7 +16,7 @@ You need a JDK 21 or newer. Maven comes with the wrapper. From this folder:
 | --- | --- |
 | `./mvnw verify` | Compiles, runs every test (unit, integration and end-to-end, see [Tests](#tests)) and builds `target/gym-membership-*.jar` |
 | `./mvnw verify`, then open `target/site/jacoco/index.html` and `target/reports/pmd.html` | Coverage and PMD reports. CI also runs CK, keeps all three as the `metrics` artifact of every run, and posts a summary as a comment on the pull request, with coverage for each kind of test |
-| `./mvnw spring-boot:run` | Starts the app on http://localhost:8080. Check http://localhost:8080/actuator/health returns `UP` |
+| `./mvnw spring-boot:run` | Starts the app on http://localhost:8080. Check http://localhost:8080/actuator/health returns `UP`. Add `PORT=8081` in front to match the **monolith-local** Postman environment |
 | `docker compose up --build monolith`, from [code/](..) | The same app in Docker, on http://localhost:8081, with no JDK needed |
 
 ## Tests
@@ -45,14 +45,16 @@ CI runs each kind as its own check (**Monolith: Unit tests**, **Monolith: Integr
 
 ## Postman
 
-Postman is our front end. Everything is in the public [Gym Membership workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api), and its source is in `postman/`:
+Postman is our front end. Everything is in the public [Gym Membership workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api), and its source is in [`code/postman/`](../postman), shared by both versions:
 
 | Path | What it is | How it changes |
 | --- | --- | --- |
 | `specs/openapi.yaml` | The OpenAPI spec | Generated from the Javadoc on the controllers and DTOs, never edited by hand. `OpenApiSpecIT` fails the build when it's out of date |
 | `collections/Gym Membership API` | Every endpoint, ready to send, with its docs, fields and real example responses | Generated from the spec, never edited by hand |
-| `environments/local.environment.yaml` | `baseUrl` for the app on this machine | By hand |
-| `environments/production.environment.yaml` | `baseUrl` for the live app on Railway, https://gym-monolith.up.railway.app. The collection already defaults to it, so this is only needed to switch back from another environment | By hand |
+| `environments/monolith-local.environment.yaml` | `baseUrl` for the monolith on this machine, http://localhost:8081 | By hand |
+| `environments/monolith-prod.environment.yaml` | `baseUrl` for the live monolith on Railway, https://gym-monolith.up.railway.app. The collection already defaults to it, so this is only needed to switch back from another environment | By hand |
+| `environments/microservices-local.environment.yaml` | `baseUrl` for the microservices' gateway on this machine, http://localhost:8080 | By hand |
+| `environments/microservices-prod.environment.yaml` | `baseUrl` for the live microservices' gateway on Railway, https://gym-microservices.up.railway.app | By hand |
 | `environments/mock.environment.yaml` | `baseUrl` for the workspace's public mock server, which answers every request with its saved example, so the API can be tried without the app. Add the header `x-mock-response-code: 404` to get an error example instead | By hand |
 
 The app also serves the spec at `/v3/api-docs` and a browsable version, built from the same Javadoc, at its root address. Live, that is https://gym-monolith.up.railway.app/v3/api-docs and https://gym-monolith.up.railway.app:
@@ -63,10 +65,10 @@ The app also serves the spec at `/v3/api-docs` and a browsable version, built fr
 
 ```
 ./mvnw verify -Dskip.unit -Dit.test=OpenApiSpecIT -Dopenapi.write=true
-postman spec sync collection postman/specs/openapi.yaml --force
+(cd .. && postman spec sync collection postman/specs/openapi.yaml --force)
 ```
 
-**Trying it.** Open **Gym Membership API** in the workspace and send any request: it goes to the live app, so there is nothing to install. Pick the **mock** environment to get the saved examples instead, or start the app and pick **local** to try your own changes. The business rules are tested in JUnit, so the collection has no tests of its own.
+**Trying it.** Open **Gym Membership API** in the workspace and send any request: it goes to the live app, so there is nothing to install. Pick the **mock** environment to get the saved examples instead, or pick the environment for the version you want: **monolith-local** or **microservices-local** for your own changes, **monolith-prod** or **microservices-prod** for the live ones. The business rules are tested in JUnit, so the collection has no tests of its own.
 
 ## Deploying
 

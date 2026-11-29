@@ -1,0 +1,7 @@
+name: microservices-prod
+values:
+  - key: baseUrl
+    value: 'https://gym-microservices.up.railway.app'
+    enabled: true
+    type: default
+    description: The live microservices on Railway, through their gateway, deployed from main

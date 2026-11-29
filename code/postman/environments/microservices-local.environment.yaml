@@ -1,0 +1,7 @@
+name: microservices-local
+values:
+  - key: baseUrl
+    value: 'http://localhost:8080'
+    enabled: true
+    type: default
+    description: The microservices on this machine, through their gateway, started with docker compose up --build from code/
