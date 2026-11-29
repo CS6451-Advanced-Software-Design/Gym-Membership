@@ -37,7 +37,7 @@ export default defineRailway(() => {
     },
     healthcheck: "/actuator/health",
     // Its public address, fixed here so the deploy check knows where to look
-    networking: { serviceDomains: { "gym-gateway-production.up.railway.app": { port: 8080 } } },
+    networking: { serviceDomains: { "gym-microservices-production.up.railway.app": { port: 8080 } } },
     healthcheckTimeout: 120,
     env: {
       SERVICE: "gateway",

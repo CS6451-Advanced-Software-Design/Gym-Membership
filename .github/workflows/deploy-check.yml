@@ -1,6 +1,7 @@
 name: Deploy check
 
-# Confirms Railway's redeploy actually went live, for whichever service it deployed: the monolith or the gateway. Railway waits for every check on a commit to pass before it
+# Confirms Railway's redeploy actually went live, for whichever version it deployed: the monolith, or the
+# microservices through their gateway. Railway waits for every check on a commit to pass before it
 # deploys (checkSuites in .railway/railway.ts), so this can't run on the push itself: it would wait for a deploy
 # that is waiting for it, and the deploy would be skipped. Instead it runs when Railway reports a successful
 # deployment back to GitHub, then polls the live app's /actuator/info (git.commit.id.full, read from Railway's
@@ -16,11 +17,11 @@ env:
   COMMIT: ${{ github.event.deployment.sha }}
   ENVIRONMENT: ${{ github.event.deployment.environment }}
   MONOLITH_URL: https://gym-membership-production-a725.up.railway.app
-  GATEWAY_URL: https://gym-gateway-production.up.railway.app
+  MICROSERVICES_URL: https://gym-microservices-production.up.railway.app
 
 jobs:
   check:
-    name: Live ${{ startsWith(github.event.deployment.environment, 'gateway') && 'gateway' || 'monolith' }} on latest commit
+    name: Live ${{ startsWith(github.event.deployment.environment, 'gateway') && 'microservices' || 'monolith' }} on latest commit
     if: github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -28,7 +29,7 @@ jobs:
       - name: Pick the service's address
         run: |
           case "$ENVIRONMENT" in
-            gateway*) echo "LIVE_URL=$GATEWAY_URL" >> "$GITHUB_ENV" ;;
+            gateway*) echo "LIVE_URL=$MICROSERVICES_URL" >> "$GITHUB_ENV" ;;
             *) echo "LIVE_URL=$MONOLITH_URL" >> "$GITHUB_ENV" ;;
           esac
       - name: Poll until the live app reports this commit
