@@ -16,8 +16,8 @@ You need a JDK 21 or newer. Maven comes with the wrapper. From this folder:
 | --- | --- |
 | `./mvnw verify` | Compiles, runs every test (unit, integration and end-to-end, see [Tests](#tests)) and builds `target/gym-membership-*.jar` |
 | `./mvnw verify`, then open `target/site/jacoco/index.html` and `target/reports/pmd.html` | Coverage and PMD reports. CI also runs CK, keeps all three as the `metrics` artifact of every run, and posts a summary as a comment on the pull request, with coverage for each kind of test |
-| `./mvnw spring-boot:run` | Starts the app on http://localhost:8080. Check http://localhost:8080/actuator/health returns `UP`. Add `PORT=8081` in front to match the **monolith-local** Postman environment |
-| `docker compose up --build monolith`, from [code/](..) | The same app in Docker, on http://localhost:8081, with no JDK needed |
+| `./mvnw spring-boot:run` | Starts the app on http://localhost:8080. Check http://localhost:8080/actuator/health returns `UP`. |
+| `docker compose up --build monolith`, from [code/](..) | The same app in Docker, at http://monolith.localhost, with no JDK needed |
 
 ## Tests
 
@@ -51,9 +51,9 @@ Postman is our front end. Everything is in the public [Gym Membership workspace]
 | --- | --- | --- |
 | `specs/openapi.yaml` | The OpenAPI spec | Generated from the Javadoc on the controllers and DTOs, never edited by hand. `OpenApiSpecIT` fails the build when it's out of date |
 | `collections/Gym Membership API` | Every endpoint, ready to send, with its docs, fields and real example responses | Generated from the spec, never edited by hand |
-| `environments/monolith-local.environment.yaml` | `baseUrl` for the monolith on this machine, http://localhost:8081 | By hand |
+| `environments/monolith-local.environment.yaml` | `baseUrl` for the monolith on this machine, http://monolith.localhost | By hand |
 | `environments/monolith-prod.environment.yaml` | `baseUrl` for the live monolith on Railway, https://gym-monolith.up.railway.app. The collection already defaults to it, so this is only needed to switch back from another environment | By hand |
-| `environments/microservices-local.environment.yaml` | `baseUrl` for the microservices' gateway on this machine, http://localhost:8080 | By hand |
+| `environments/microservices-local.environment.yaml` | `baseUrl` for the microservices' gateway on this machine, http://microservices.localhost | By hand |
 | `environments/microservices-prod.environment.yaml` | `baseUrl` for the live microservices' gateway on Railway, https://gym-microservices.up.railway.app | By hand |
 | `environments/mock.environment.yaml` | `baseUrl` for the workspace's public mock server, which answers every request with its saved example, so the API can be tried without the app. Add the header `x-mock-response-code: 404` to get an error example instead | By hand |
 

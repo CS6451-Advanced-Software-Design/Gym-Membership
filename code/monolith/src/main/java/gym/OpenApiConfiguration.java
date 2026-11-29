@@ -59,7 +59,7 @@ public class OpenApiConfiguration {
                         .description(DESCRIPTION))
                 .servers(List.of(
                         new Server().url(PRODUCTION).description("The live monolith on Railway, deployed from main"),
-                        new Server().url("http://localhost:8081").description("The monolith on this machine: docker compose up --build monolith from code/")));
+                        new Server().url("http://monolith.localhost").description("The monolith on this machine: docker compose up --build monolith from code/")));
     }
 
     /**

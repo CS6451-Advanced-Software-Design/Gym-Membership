@@ -16,12 +16,12 @@ Both versions start with one command, from [code/](code), with Docker running:
 
 | Version | Command | Then open |
 | --- | --- | --- |
-| Monolith (Part 1) | `docker compose up --build monolith` | http://localhost:8081, the Swagger UI |
-| Microservices (Part 2) | `docker compose up --build` | http://localhost:8080, the API gateway, e.g. http://localhost:8080/plans |
+| Monolith (Part 1) | `docker compose up --build monolith` | http://monolith.localhost, the Swagger UI |
+| Microservices (Part 2) | `docker compose up --build` | http://microservices.localhost, the API gateway, e.g. http://microservices.localhost/plans |
 
 Both answer the same URLs. Until every service is built, the microservices version also starts the monolith, which serves the routes no service has taken over yet (see [code/microservices](code/microservices/README.md#run-it)). `docker compose down` stops either one; add `-v` to delete their data too.
 
-Without Docker, the monolith also runs with `PORT=8081 ./mvnw spring-boot:run` from [code/monolith](code/monolith/README.md#running-it). The same Postman collection works with both, through the environments in [code/postman](code/postman).
+A small proxy on port 80 gives each version its name; `*.localhost` always means this machine, so there is nothing to set up. Without Docker, the monolith also runs with `./mvnw spring-boot:run` from [code/monolith](code/monolith/README.md#running-it), at http://localhost:8080. The same Postman collection works with both, through the environments in [code/postman](code/postman).
 
 ## Team
 

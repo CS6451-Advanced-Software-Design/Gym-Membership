@@ -14,7 +14,7 @@ info:
 servers:
 - url: https://gym-monolith.up.railway.app
   description: "The live monolith on Railway, deployed from main"
-- url: http://localhost:8081
+- url: http://monolith.localhost
   description: "The monolith on this machine: docker compose up --build monolith from\
     \ code/"
 tags:
