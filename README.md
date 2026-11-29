@@ -10,6 +10,19 @@ A monolithic (package-by-layer MVC + Hexagonal, with Interceptor) business tier 
 
 ![Booking a class, in the public Postman workspace, with its saved example response](report/screenshots/postman.png)
 
+## Run it
+
+Both versions start with one command, from [code/](code), with Docker running:
+
+| Version | Command | Then open |
+| --- | --- | --- |
+| Monolith (Part 1) | `docker compose up --build monolith` | http://localhost:8081, the Swagger UI |
+| Microservices (Part 2) | `docker compose up --build` | http://localhost:8080, the API gateway, e.g. http://localhost:8080/plans |
+
+Both answer the same URLs. Until every service is built, the microservices version also starts the monolith, which serves the routes no service has taken over yet (see [code/microservices](code/microservices/README.md#run-it)). `docker compose down` stops either one; add `-v` to delete their data too.
+
+Without Docker, the monolith also runs with `./mvnw spring-boot:run` from [code/monolith](code/monolith/README.md#running-it), on port 8080.
+
 ## Team
 
 | Member | GitHub | Roles |

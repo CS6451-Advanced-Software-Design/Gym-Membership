@@ -30,9 +30,12 @@ services:
       monolith:
         condition: service_healthy
 
-  # The Part 1 monolith from monolith/, unchanged. It serves every route no service has taken over yet
+  # The Part 1 monolith from monolith/, unchanged. It serves every route no service has taken over yet, and runs on
+  # its own with `docker compose up --build monolith`, on port 8081 so it never clashes with the gateway
   monolith:
     build: monolith
+    ports:
+      - "8081:8080"
     volumes:
       - monolith-data:/data
     healthcheck: *healthcheck

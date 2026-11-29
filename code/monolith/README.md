@@ -17,6 +17,7 @@ You need a JDK 21 or newer. Maven comes with the wrapper. From this folder:
 | `./mvnw verify` | Compiles, runs every test (unit, integration and end-to-end, see [Tests](#tests)) and builds `target/gym-membership-*.jar` |
 | `./mvnw verify`, then open `target/site/jacoco/index.html` and `target/reports/pmd.html` | Coverage and PMD reports. CI also runs CK, keeps all three as the `metrics` artifact of every run, and posts a summary as a comment on the pull request, with coverage for each kind of test |
 | `./mvnw spring-boot:run` | Starts the app on http://localhost:8080. Check http://localhost:8080/actuator/health returns `UP` |
+| `docker compose up --build monolith`, from [code/](..) | The same app in Docker, on http://localhost:8081, with no JDK needed |
 
 ## Tests
 

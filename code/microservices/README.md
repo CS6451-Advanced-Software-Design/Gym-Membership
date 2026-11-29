@@ -14,12 +14,15 @@ flowchart LR
 
 ## Run it
 
+From [code/](..), with Docker running:
+
 ```bash
-docker compose up --build    # from code/
+docker compose up --build    # the microservices, behind the gateway on http://localhost:8080
 curl localhost:8080/plans
+docker compose down          # stop; add -v to delete the data too
 ```
 
-Until a service exists, [compose.yaml](../compose.yaml) points its route at the monolith, so the whole API works now and each service takes its paths over when it is ready (the strangler fig).
+Until a service exists, [compose.yaml](../compose.yaml) points its route at the monolith, so the whole API works now and each service takes its paths over when it is ready (the strangler fig). That is why the monolith starts too, on http://localhost:8081. To run only the monolith, use `docker compose up --build monolith`.
 
 ## Who owns which path
 
