@@ -5,12 +5,23 @@ The Part 1 monolith in [monolith/](../monolith), split into microservices behind
 ```mermaid
 flowchart LR
     client([Postman / Swagger]) -->|"microservices.localhost, the Part 1 URLs"| gateway
-    subgraph gateway [gateway]
+    subgraph gateway [gateway: Chirag]
         direction TB
         interception[RequestInterception] --> routes[RouteConfiguration]
     end
     routes --> member & membership & attendance & scheduling & billing
+    member[member: DineshReddy]
+    membership[membership: Dhruv]
+    attendance[attendance: Bharat]
+    scheduling[scheduling: Bharat]
+    billing[billing: Chirag]
+    membership -->|"register and find members"| member
+    membership -->|"first, final and arrears bills, referral credits"| billing
+    billing -->|"memberships, members"| membership
+    scheduling & attendance -->|"access decision, trial bookings"| membership
 ```
+
+Each service owns its own JSON files. The arrows between services are the requests that replace reading another feature's data in the monolith.
 
 ## Run it
 
@@ -28,10 +39,10 @@ Until a service exists, [compose.yaml](../compose.yaml) points its route at the 
 
 | Service | Owner | Paths (the monolith's own) | Port without Docker |
 | --- | --- | --- | --- |
-| member | Dhruv | `/members/{memberId}` | 8081 |
-| membership | Bharat | `/plans`, `/memberships/**`, `/membership-checks` | 8082 |
+| member | DineshReddy | `/members/{memberId}` | 8081 |
+| membership | Dhruv | `/plans`, `/memberships/**`, `/membership-checks` | 8082 |
 | attendance | Bharat | `/members/{memberId}/check-ins`, `/bookings/{bookingId}/attended`, `/bookings/{bookingId}/no-show` | 8083 |
-| scheduling | Dinesh | `/classes/**`, `/bookings/**`, `/members/{memberId}/bookings/undo` | 8084 |
+| scheduling | Bharat | `/classes/**`, `/bookings/**`, `/members/{memberId}/bookings/undo` | 8084 |
 | billing | Chirag | `/memberships/{membershipId}/invoices`, `/billing-runs` | 8085 |
 
 Routes are in [RouteConfiguration](gateway/src/main/java/gym/gateway/RouteConfiguration.java). The more specific ones come first, because they carve paths out of another service's prefix.
