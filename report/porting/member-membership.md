@@ -97,24 +97,24 @@ Eight candidates from one feature: the fine granularity the paper's own case stu
 ```mermaid
 flowchart LR
     gateway[API gateway]
-    subgraph Member service
+    subgraph memberSvc [Member service]
         C1([register member + member])
     end
-    subgraph Membership service
+    subgraph membershipSvc [Membership service]
         C2([create plan + plan])
         C3([check eligibility + decision])
         C4([manage lifecycle + membership])
     end
-    subgraph Billing service
+    subgraph billingSvc [Billing service]
         C5([bill membership + invoice])
         C6([charge card + payment result])
         C7([credit referral + credit])
     end
-    gateway -->|/members/id| C1
-    gateway -->|/plans, /memberships/**, /membership-checks| C4
-    C4 -->|GET /members?email=, POST /members| C1
-    C4 -->|POST /invoices/first-month, /invoices/final, /referral-credits, /arrears-payments| C5
-    C5 -->|GET /memberships/id/invoices| C4
+    gateway -->|"/members/{id}"| C1
+    gateway -->|"/plans, /memberships/**, /membership-checks"| C4
+    C4 -->|"GET /members?email=, POST /members"| C1
+    C4 -->|"POST /invoices/first-month, /invoices/final, /referral-credits, /arrears-payments"| C5
+    C5 -->|"GET /memberships/{id}/invoices"| C4
 ```
 
 Each arrow between services is a data flow the condensed DFD has between two operations that ended up in different services.
