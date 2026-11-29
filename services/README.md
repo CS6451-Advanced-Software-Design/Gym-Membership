@@ -1,0 +1,66 @@
+# Services (Part 2)
+
+The Part 1 monolith in [code/](../code), split into microservices behind an API gateway. One Maven module per service; [pom.xml](pom.xml) only pins versions (Spring Boot 4.1.2, Spring Cloud 2025.1.5), so no service depends on another's code.
+
+```mermaid
+flowchart LR
+    client([Postman / Swagger]) -->|":8080, the Part 1 URLs"| gateway
+    subgraph gateway [gateway]
+        direction TB
+        interception[RequestInterception] --> routes[RouteConfiguration]
+    end
+    routes --> member & membership & attendance & scheduling & billing
+```
+
+## Run it
+
+```bash
+docker compose up --build    # from the repo root
+curl localhost:8080/plans
+```
+
+Until a service exists, [compose.yaml](../compose.yaml) points its route at the monolith, so the whole API works now and each service takes its paths over when it is ready (the strangler fig).
+
+## Who owns which path
+
+| Service | Owner | Paths (the monolith's own) | Port without Docker |
+| --- | --- | --- | --- |
+| member | Dhruv | `/members/{memberId}` | 8081 |
+| membership | Bharat | `/plans`, `/memberships/**`, `/membership-checks` | 8082 |
+| attendance | Bharat | `/members/{memberId}/check-ins`, `/bookings/{bookingId}/attended`, `/bookings/{bookingId}/no-show` | 8083 |
+| scheduling | Dinesh | `/classes/**`, `/bookings/**`, `/members/{memberId}/bookings/undo` | 8084 |
+| billing | Chirag | `/memberships/{membershipId}/invoices`, `/billing-runs` | 8085 |
+
+Routes are in [RouteConfiguration](gateway/src/main/java/gym/gateway/RouteConfiguration.java). The more specific ones come first, because they carve paths out of another service's prefix.
+
+## Add your service
+
+1. Create `services/<name>/` with a `pom.xml` whose parent is `gym:services` (copy [gateway/pom.xml](gateway/pom.xml) and swap the dependencies), and add `<module><name></module>` to [pom.xml](pom.xml).
+2. Use package `gym.<name>`, `server.port=${PORT:808x}` from the table, and expose `/actuator/health` (add `spring-boot-starter-actuator`).
+3. Add a block to [compose.yaml](../compose.yaml), and point the gateway's `<NAME>_URI` at it:
+
+   ```yaml
+   billing:
+     build:
+       context: services
+       args:
+         SERVICE: billing
+     volumes:
+       - billing-data:/data
+     healthcheck: *healthcheck
+   ```
+
+   Also add `billing-data:` under `volumes:` and the service under the gateway's `depends_on`. Every service keeps its own JSON files on its own volume; no service reads another's.
+4. Run `docker compose up --build` and send your paths through `localhost:8080`.
+
+## Logging
+
+The monolith logged every use-case call through its Interceptor ([`gym.interceptor`](../code/src/main/java/gym/interceptor)). That point no longer sees a whole request, so the same pattern now sits in the gateway ([`gym.gateway.interceptor`](gateway/src/main/java/gym/gateway/interceptor)) and logs every routed request:
+
+```
+call   POST /billing-runs -> billing
+done   POST /billing-runs -> billing in 11 ms: 201
+failed POST /bookings/nope/attended -> attendance in 10 ms: 404
+```
+
+The gateway gives each request an `X-Request-Id` and forwards it, so a service can log the same id. A service that is down gets 503 with its name, after at most 2 seconds.

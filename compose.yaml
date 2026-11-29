@@ -1,0 +1,41 @@
+# Runs the gym system as microservices behind the gateway: `docker compose up --build`, then use
+# http://localhost:8080 exactly as the Part 1 API.
+#
+# Strangler fig: until a team member's service exists, its route points at the Part 1 monolith, so the whole API
+# works from day one. Adding a service means adding its block below and pointing its *_URI at it.
+
+x-healthcheck: &healthcheck
+  test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+  interval: 5s
+  timeout: 3s
+  retries: 30
+  start_period: 10s
+
+services:
+  gateway:
+    build:
+      context: services
+      args:
+        SERVICE: gateway
+    ports:
+      - "8080:8080"
+    environment:
+      MEMBER_URI: http://monolith:8080
+      MEMBERSHIP_URI: http://monolith:8080
+      ATTENDANCE_URI: http://monolith:8080
+      SCHEDULING_URI: http://monolith:8080
+      BILLING_URI: http://monolith:8080
+    healthcheck: *healthcheck
+    depends_on:
+      monolith:
+        condition: service_healthy
+
+  # The Part 1 monolith from code/, unchanged. It serves every route no service has taken over yet
+  monolith:
+    build: code
+    volumes:
+      - monolith-data:/data
+    healthcheck: *healthcheck
+
+volumes:
+  monolith-data:

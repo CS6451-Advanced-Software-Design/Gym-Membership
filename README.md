@@ -27,6 +27,7 @@ See [report/roles.md](report/roles.md) for the full role split.
 | --- | --- |
 | [report/](report) | Everything for the report: write-ups, diagrams, diary, GenAI log, plans |
 | [code/](code) | Everything that builds and runs: the Spring Boot project, the OpenAPI spec and Postman collections, JSON data |
+| [services/](services) | Part 2: the microservices and the API gateway in front of them, one Maven module each. [compose.yaml](compose.yaml) runs them all |
 
 ## Documents
 
