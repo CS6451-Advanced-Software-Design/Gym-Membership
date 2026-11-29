@@ -29,6 +29,21 @@ services:
       monolith:
         condition: service_healthy
 
+  # Dhruv's Membership service: owns memberships.json, and calls the Member service (DineshReddy) at sign-up and the
+  # Billing service (Chirag) for every charge. Until those two are in this file, sign-ups answer 503 with nothing stored
+  membership:
+    build:
+      context: microservices
+      args:
+        SERVICE: membership
+    environment:
+      PORT: "8080"
+      MEMBER_URI: http://member:8080
+      BILLING_URI: http://billing:8080
+    volumes:
+      - membership-data:/data
+    healthcheck: *healthcheck
+
   # The Part 1 monolith from monolith/, unchanged. It serves every route no service has taken over yet
   monolith:
     build: monolith
@@ -49,3 +64,4 @@ services:
 
 volumes:
   monolith-data:
+  membership-data:
