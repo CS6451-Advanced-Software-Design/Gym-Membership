@@ -17,6 +17,8 @@ node_modules/
 
 # JSON files the running app writes
 code/monolith/data/
+# Where the monolith kept them before it moved into code/monolith; old checkouts still have it
+code/data/
 
 # The Railway SDK that .railway/railway.ts is checked against
 .railway/node_modules/

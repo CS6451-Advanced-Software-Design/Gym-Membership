@@ -4,7 +4,7 @@ The Part 1 monolith in [monolith/](../monolith), split into microservices behind
 
 ```mermaid
 flowchart LR
-    client([Postman / Swagger]) -->|":8080, the Part 1 URLs"| gateway
+    client([Postman / Swagger]) -->|"microservices.localhost, the Part 1 URLs"| gateway
     subgraph gateway [gateway]
         direction TB
         interception[RequestInterception] --> routes[RouteConfiguration]
@@ -17,12 +17,12 @@ flowchart LR
 From [code/](..), with Docker running:
 
 ```bash
-docker compose up --build    # the microservices, behind the gateway on http://localhost:8080
-curl localhost:8080/plans
+docker compose up --build    # the microservices, behind the gateway at http://microservices.localhost
+curl microservices.localhost/plans
 docker compose down          # stop; add -v to delete the data too
 ```
 
-Until a service exists, [compose.yaml](../compose.yaml) points its route at the monolith, so the whole API works now and each service takes its paths over when it is ready (the strangler fig). That is why the monolith starts too, on http://localhost:8081. To run only the monolith, use `docker compose up --build monolith`.
+Until a service exists, [compose.yaml](../compose.yaml) points its route at the monolith, so the whole API works now and each service takes its paths over when it is ready (the strangler fig). That is why the monolith starts too, at http://monolith.localhost. To run only the monolith, use `docker compose up --build monolith`.
 
 ## Who owns which path
 
@@ -48,13 +48,15 @@ Routes are in [RouteConfiguration](gateway/src/main/java/gym/gateway/RouteConfig
        context: microservices
        args:
          SERVICE: billing
+     environment:
+       PORT: "8080"    # every container listens on 8080; the 808x ports are only for running without Docker
      volumes:
        - billing-data:/data
      healthcheck: *healthcheck
    ```
 
-   Also add `billing-data:` under `volumes:` and the service under the gateway's `depends_on`. Every service keeps its own JSON files on its own volume; no service reads another's.
-4. Run `docker compose up --build` and send your paths through `localhost:8080`.
+   Then set the gateway's `BILLING_URI: http://billing:8080`, add `billing-data:` under `volumes:`, and add the service under the gateway's `depends_on`. Every service keeps its own JSON files on its own volume; no service reads another's.
+4. Run `docker compose up --build` and send your paths through `microservices.localhost`.
 
 ## Logging
 
@@ -66,7 +68,7 @@ done   POST /billing-runs -> billing in 11 ms: 201
 failed POST /bookings/nope/attended -> attendance in 10 ms: 404
 ```
 
-The gateway gives each request an `X-Request-Id` and forwards it, so a service can log the same id. A service that is down gets 503 with its name, after at most 2 seconds.
+The gateway gives each request an `X-Request-Id` (or keeps the caller's) and forwards exactly one, so a service can log the same id. Each response also names the route that handled it in `X-Gateway-Route`, which the Microservices workflow's end-to-end job checks for every route. A service that is down gets 503 with its name, after at most 2 seconds.
 
 ## CI and deploys
 

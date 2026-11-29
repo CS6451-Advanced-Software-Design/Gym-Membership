@@ -5,10 +5,10 @@ name: Microservices
 # serves the routes no service has taken over yet), so a change to it runs this workflow too
 on:
   pull_request:
-    paths: ['code/microservices/**', 'code/monolith/**', 'code/compose.yaml', '.github/workflows/microservices.yml']
+    paths: ['code/microservices/**', 'code/monolith/**', 'code/compose.yaml', 'code/Caddyfile', '.github/workflows/microservices.yml']
   push:
     branches: [main]
-    paths: ['code/microservices/**', 'code/monolith/**', 'code/compose.yaml', '.github/workflows/microservices.yml']
+    paths: ['code/microservices/**', 'code/monolith/**', 'code/compose.yaml', 'code/Caddyfile', '.github/workflows/microservices.yml']
 
 # A newer push to the same branch cancels the run it replaces
 concurrency:
@@ -58,34 +58,39 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Start the system
         run: docker compose -f code/compose.yaml up --build --detach --wait
-      # One request per route, each checked against the status it must answer with, so a route sent to the wrong
-      # service, or a service that is down, fails the job
+      # One request per route, each checked against the status it must answer with and the route (service) the gateway
+      # says handled it, in its X-Gateway-Route header. Every route still reaches the monolith, so the status alone
+      # can't tell a route sent to the wrong service from a right one
       - name: Requests through the gateway
         run: |
-          gateway=http://localhost:8080
+          gateway=http://microservices.localhost
           expect() {
-            status=$(curl -s -o /dev/null -w '%{http_code}' -X "$1" -H 'Content-Type: application/json' ${4:+-d "$4"} "$gateway$2")
-            if [ "$status" != "$3" ]; then
-              echo "::error::$1 $2 answered $status, expected $3"
+            headers=$(curl -s -o /dev/null -D - -X "$1" -H 'Content-Type: application/json' ${5:+-d "$5"} "$gateway$2")
+            status=$(echo "$headers" | head -1 | cut -d' ' -f2)
+            route=$(echo "$headers" | grep -i '^x-gateway-route:' | cut -d' ' -f2 | tr -d '\r')
+            if [ "$status" != "$3" ] || [ "$route" != "$4" ]; then
+              echo "::error::$1 $2 answered $status from '${route:-no route}', expected $3 from $4"
               exit 1
             fi
-            echo "$1 $2 -> $status"
+            echo "$1 $2 -> $status from $route"
           }
           signup=$(curl -sf -X POST -H 'Content-Type: application/json' \
             -d '{"name":"Ann Byrne","email":"ann.byrne@example.com","plan":"MONTHLY"}' "$gateway/memberships")
           membership=$(echo "$signup" | jq -r .membership.membershipId)
           member=$(echo "$signup" | jq -r .membership.memberId)
-          expect GET /plans 200
-          expect GET "/memberships/$membership" 200
-          expect GET "/memberships/$membership/invoices" 200
-          expect GET "/members/$member" 200
-          expect POST "/members/$member/check-ins" 201
-          expect GET "/members/$member/check-ins" 200
-          expect GET /classes 200
-          expect POST /bookings/unknown/attended 404
-          expect POST "/members/$member/bookings/undo" 422
-          expect POST /billing-runs 201 '{"period":"2026-11"}'
-          expect POST /membership-checks 200
+          expect GET /plans 200 membership
+          expect GET "/memberships/$membership" 200 membership
+          expect POST /membership-checks 200 membership
+          expect GET "/memberships/$membership/invoices" 200 billing
+          expect POST /billing-runs 201 billing '{"period":"2026-11"}'
+          expect GET "/members/$member" 200 member
+          expect POST "/members/$member/check-ins" 201 attendance
+          expect GET "/members/$member/check-ins" 200 attendance
+          expect POST /bookings/unknown/attended 404 attendance
+          expect POST /bookings/unknown/no-show 404 attendance
+          expect GET /classes 200 scheduling
+          expect POST /bookings/unknown/cancel 404 scheduling
+          expect POST "/members/$member/bookings/undo" 422 scheduling
       - name: Gateway logs
         if: always()
         run: docker compose -f code/compose.yaml logs gateway
