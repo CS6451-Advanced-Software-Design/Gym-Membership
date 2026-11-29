@@ -1,6 +1,6 @@
 # Monolith (Part 1)
 
-Everything that builds and runs lives here. The report material is in [../report](../../report).
+The Part 1 app, kept as submitted. Part 2 is beside it in [../microservices](../microservices), and the report material is in [report/](../../report).
 
 | Path | What goes there |
 | --- | --- |
