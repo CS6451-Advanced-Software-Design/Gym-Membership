@@ -36,8 +36,6 @@ export default defineRailway(() => {
       watchPatterns: ["/code/microservices/pom.xml", "/code/microservices/Dockerfile", "/code/microservices/gateway/**"],
     },
     healthcheck: "/actuator/health",
-    // Its public address, fixed here so the deploy check knows where to look
-    networking: { serviceDomains: { "gym-microservices-production.up.railway.app": { port: 8080 } } },
     healthcheckTimeout: 120,
     env: {
       SERVICE: "gateway",

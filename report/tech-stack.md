@@ -84,7 +84,7 @@ Build and CI (GitHub Actions on every pull request):
 | Business tier | `service` and `domain` packages |
 | Enterprise Information System (database) | JSON files in a `code/monolith/data/` folder, accessed only through `adapter.persistence` |
 | Message bus | Spring's in-process `ApplicationEventPublisher`. It also carries the Observer pattern for check-in, waitlist promotion and payment notifications |
-| Client | Postman, calling the live app at https://gym-membership-production-a725.up.railway.app (or `http://localhost:8080` in development) |
+| Client | Postman, calling the live app at https://gym-monolith.up.railway.app (or `http://localhost:8080` in development) |
 
 The §10 deployment diagram follows from this: one node (the Railway container) running a JVM, with the jar artifact (Tomcat inside) and the `data/` folder on its volume.
 
@@ -92,7 +92,7 @@ Optionally, `./mvnw spring-boot:build-image` packages the app as a Docker image 
 
 ## Where to run it
 
-The app is deployed to **Railway**: https://gym-membership-production-a725.up.railway.app. Railway builds `code/monolith/Dockerfile` and redeploys on every merge to `main`, which is our CD. A volume keeps the JSON files across redeploys. Opening the address shows the Swagger UI, so the app can be tried with no setup. The setup is in `.railway/railway.ts`, see [code/monolith/README.md](../monolith/README.md#deploying).
+The app is deployed to **Railway**: https://gym-monolith.up.railway.app. Railway builds `code/monolith/Dockerfile` and redeploys on every merge to `main`, which is our CD. A volume keeps the JSON files across redeploys. Opening the address shows the Swagger UI, so the app can be tried with no setup. The setup is in `.railway/railway.ts`, see [code/monolith/README.md](../monolith/README.md#deploying).
 
 Because the data is JSON files on disk, a host must keep files across restarts. The options we compared:
 

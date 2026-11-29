@@ -35,7 +35,7 @@ import org.springframework.core.io.ClassPathResource;
 @Configuration
 public class OpenApiConfiguration {
 
-    private static final String PRODUCTION = "https://gym-membership-production-a725.up.railway.app";
+    private static final String PRODUCTION = "https://gym-monolith.up.railway.app";
 
     private static final Pattern LINE_BREAK = Pattern.compile("\\s*\\R\\s*");
 

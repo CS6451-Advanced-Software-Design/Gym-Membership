@@ -16,8 +16,8 @@ permissions:
 env:
   COMMIT: ${{ github.event.deployment.sha }}
   ENVIRONMENT: ${{ github.event.deployment.environment }}
-  MONOLITH_URL: https://gym-membership-production-a725.up.railway.app
-  MICROSERVICES_URL: https://gym-microservices-production.up.railway.app
+  MONOLITH_URL: https://gym-monolith.up.railway.app
+  MICROSERVICES_URL: https://gym-microservices.up.railway.app
 
 jobs:
   check:
