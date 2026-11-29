@@ -9,7 +9,7 @@
 | Language | Java 21 (LTS) | Matches the lecture examples, and everyone can read it |
 | Framework | Spring Boot 4.1.x (Spring Web starter) | MVC/REST controllers and dependency injection out of the box. Maps directly onto our `controller / port / service / domain / adapter` packages |
 | Build | Maven, through the Maven wrapper (`./mvnw`) | Standard, and the CI and metrics plugins below plug straight in. The wrapper means nobody has to install Maven |
-| Front end | Postman, in a public [workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api) with its source in `code/postman/`: one collection generated from the Javadoc (springdoc-openapi → OpenAPI spec → Postman), with every endpoint documented and a real example response for each | The spec allows a simulated front end, so the effort goes into the business tier. Generating the docs from the code keeps them from drifting |
+| Front end | Postman, in a public [workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api) with its source in `code/monolith/postman/`: one collection generated from the Javadoc (springdoc-openapi → OpenAPI spec → Postman), with every endpoint documented and a real example response for each | The spec allows a simulated front end, so the effort goes into the business tier. Generating the docs from the code keeps them from drifting |
 | Persistence | JSON files behind the `Repository<T, ID>` port (Jackson), with DTOs | The spec allows file I/O plus DTOs. No ORM, since the UI and ORM earn no added-value marks, and the port can be swapped for in-memory fakes in tests |
 | Tests | JUnit 5 + Mockito for business rules, MockMvc for a few controller tests | §8 needs 2+ automated tests. Unit-test every business rule without I/O |
 | CI/CD | GitHub Actions: build → test → coverage → package the jar as a build artifact | §9 added value. Set up in Iteration 1, not at the end. **A failing test fails the build and blocks the merge**: no `continue-on-error`, no skipped tests |
@@ -33,7 +33,7 @@ Generate it once at [start.spring.io](https://start.spring.io) (or the same wiza
 
 Don't add JPA or a database driver: the data lives in JSON files.
 
-Each member needs a **JDK 21** locally, e.g. `brew install --cask temurin@21` on macOS, or [SDKMAN](https://sdkman.io) (pick a `21.x-tem` build from `sdk list java`). Then, from the `code/` folder, `./mvnw spring-boot:run` starts the app on http://localhost:8080 and `./mvnw verify` runs the build and tests.
+Each member needs a **JDK 21** locally, e.g. `brew install --cask temurin@21` on macOS, or [SDKMAN](https://sdkman.io) (pick a `21.x-tem` build from `sdk list java`). Then, from the `code/monolith/` folder, `./mvnw spring-boot:run` starts the app on http://localhost:8080 and `./mvnw verify` runs the build and tests.
 
 ## Hosting stack (report §5)
 
@@ -82,9 +82,9 @@ Build and CI (GitHub Actions on every pull request):
 | --- | --- |
 | Web server + application server | Tomcat, embedded in the Spring Boot jar. `java -jar gym-membership.jar` starts everything |
 | Business tier | `service` and `domain` packages |
-| Enterprise Information System (database) | JSON files in a `code/data/` folder, accessed only through `adapter.persistence` |
+| Enterprise Information System (database) | JSON files in a `code/monolith/data/` folder, accessed only through `adapter.persistence` |
 | Message bus | Spring's in-process `ApplicationEventPublisher`. It also carries the Observer pattern for check-in, waitlist promotion and payment notifications |
-| Client | Postman, calling the live app at https://gym-membership-production-a725.up.railway.app (or `http://localhost:8080` in development) |
+| Client | Postman, calling the live app at https://gym-monolith.up.railway.app (or `http://monolith.localhost` in development) |
 
 The §10 deployment diagram follows from this: one node (the Railway container) running a JVM, with the jar artifact (Tomcat inside) and the `data/` folder on its volume.
 
@@ -92,7 +92,7 @@ Optionally, `./mvnw spring-boot:build-image` packages the app as a Docker image 
 
 ## Where to run it
 
-The app is deployed to **Railway**: https://gym-membership-production-a725.up.railway.app. Railway builds `code/Dockerfile` and redeploys on every merge to `main`, which is our CD. A volume keeps the JSON files across redeploys. Opening the address shows the Swagger UI, so the app can be tried with no setup. The setup is in `.railway/railway.ts`, see [code/README.md](../code/README.md#deploying).
+The app is deployed to **Railway**: https://gym-monolith.up.railway.app. Railway builds `code/monolith/Dockerfile` and redeploys on every merge to `main`, which is our CD. A volume keeps the JSON files across redeploys. Opening the address shows the Swagger UI, so the app can be tried with no setup. The setup is in `.railway/railway.ts`, see [code/monolith/README.md](../monolith/README.md#deploying).
 
 Because the data is JSON files on disk, a host must keep files across restarts. The options we compared:
 
@@ -115,7 +115,7 @@ Free-tier terms change often. These were checked on 7 Oct 2026, and Railway's ag
 | PMD, [SonarQube Cloud](https://docs.sonarsource.com/sonarqube-cloud/) (formerly SonarCloud. Its Free plan analyses unlimited public projects, checked 21 Oct 2026) | Code smells, complexity and coupling numbers that drive refactoring |
 | [OpenRewrite](https://docs.openrewrite.org/recipes/java/spring/boot4/upgradespringboot_4_0-community-edition) (`rewrite-spring`) | Automated Spring Boot upgrades, run from the command line without changing `pom.xml` |
 | Spring Boot Actuator | `/actuator/health` and `/actuator/info` to check the app is up after a deploy |
-| Railway | CD: builds `code/Dockerfile` and redeploys on every merge to `main`, with `/actuator/health` as its health check. Set up as code in `.railway/railway.ts` |
+| Railway | CD: builds `code/monolith/Dockerfile` and redeploys on every merge to `main`, with `/actuator/health` as its health check. Set up as code in `.railway/railway.ts` |
 
 ## Package structure
 

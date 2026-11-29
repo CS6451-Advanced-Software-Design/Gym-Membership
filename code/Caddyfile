@@ -1,0 +1,9 @@
+# Gives each version a name on this machine instead of a port. Browsers, curl and Postman on macOS and Linux send
+# every *.localhost name to 127.0.0.1, so there is nothing to set up. Plain HTTP: these never leave the machine
+http://monolith.localhost {
+	reverse_proxy monolith:8080
+}
+
+http://microservices.localhost {
+	reverse_proxy gateway:8080
+}

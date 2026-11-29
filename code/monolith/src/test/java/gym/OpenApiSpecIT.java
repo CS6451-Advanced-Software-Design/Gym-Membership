@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class OpenApiSpecIT {
 
-    private static final Path SPEC = Path.of("postman/specs/openapi.yaml");
+    private static final Path SPEC = Path.of("../postman/specs/openapi.yaml");
 
     @Autowired
     private MockMvc mvc;
@@ -38,7 +38,7 @@ class OpenApiSpecIT {
             Files.writeString(SPEC, generated);
         }
         assertEquals(Files.readString(SPEC), generated,
-                "postman/specs/openapi.yaml is out of date. Run ./mvnw verify -Dskip.unit -Dit.test=OpenApiSpecIT -Dopenapi.write=true and commit it");
+                "code/postman/specs/openapi.yaml is out of date. Run ./mvnw verify -Dskip.unit -Dit.test=OpenApiSpecIT -Dopenapi.write=true and commit it");
     }
 
     @Test

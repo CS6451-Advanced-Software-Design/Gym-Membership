@@ -21,11 +21,11 @@ classpath=$(grep -o '\-cp "[^"]*"' "$app/app/scripts/InstantReverse.sh" | sed 's
 vp() { (cd "$app/app/scripts" && "$app/jre.bundle/Contents/Home/bin/java" -Djava.awt.headless=true -cp "$classpath" "com.vp.cmd.$@"); }
 
 # 1. Reverse the bytecode: the Java source parser skips records
-(cd code && ./mvnw -B -q compile -Dpmd.skip -Djacoco.skip)
-vp InstantReverse -project "$PWD/report/blueprints/gym-membership.vpp" -path "$PWD/code/target/classes" -lang Java -pathtype folder -sourcetype class
+(cd code/monolith && ./mvnw -B -q compile -Dpmd.skip -Djacoco.skip)
+vp InstantReverse -project "$PWD/report/blueprints/gym-membership.vpp" -path "$PWD/code/monolith/target/classes" -lang Java -pathtype folder -sourcetype class
 
 # 2. List the package dependencies from the imports (a root class stands for itself)
-(cd code/src/main/java && for f in $(find gym -name '*.java' ! -name package-info.java); do
+(cd code/monolith/src/main/java && for f in $(find gym -name '*.java' ! -name package-info.java); do
   p=$(dirname "$f" | sed 's|^gym/\{0,1\}||; s|/|.|g'); [ -z "$p" ] && p=$(basename "$f" .java)
   grep -oE '^import gym\.[a-z.]+\.[A-Z]' "$f" | sed -E 's/^import gym\.//; s/\.[A-Z]$//' | sed "s|^|$p |"
 done | sort | uniq -c | awk '{print $2, $3, $1}') > report/blueprints/edges.txt

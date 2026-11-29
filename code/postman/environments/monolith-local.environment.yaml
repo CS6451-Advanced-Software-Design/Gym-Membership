@@ -1,0 +1,7 @@
+name: monolith-local
+values:
+  - key: baseUrl
+    value: 'http://monolith.localhost'
+    enabled: true
+    type: default
+    description: The monolith on this machine, started with docker compose up --build monolith from code/

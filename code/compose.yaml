@@ -1,0 +1,51 @@
+# Runs the gym system as microservices behind the gateway: `docker compose up --build` from code/, then use
+# http://microservices.localhost exactly as the Part 1 API. `docker compose up --build monolith` runs only the
+# monolith, at http://monolith.localhost.
+#
+# Strangler fig: until a team member's service exists, its route points at the Part 1 monolith, so the whole API
+# works from day one. Adding a service means adding its block below and pointing its *_URI at it.
+
+x-healthcheck: &healthcheck
+  test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+  interval: 5s
+  timeout: 3s
+  retries: 30
+  start_period: 10s
+
+services:
+  gateway:
+    build:
+      context: microservices
+      args:
+        SERVICE: gateway
+    environment:
+      MEMBER_URI: http://monolith:8080
+      MEMBERSHIP_URI: http://monolith:8080
+      ATTENDANCE_URI: http://monolith:8080
+      SCHEDULING_URI: http://monolith:8080
+      BILLING_URI: http://monolith:8080
+    healthcheck: *healthcheck
+    depends_on:
+      monolith:
+        condition: service_healthy
+
+  # The Part 1 monolith from monolith/, unchanged. It serves every route no service has taken over yet
+  monolith:
+    build: monolith
+    volumes:
+      - monolith-data:/data
+    healthcheck: *healthcheck
+    depends_on:
+      - proxy
+
+  # The only published port: routes monolith.localhost and microservices.localhost to their containers (Caddyfile).
+  # Whatever you start brings it up, so both names work without remembering ports
+  proxy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+
+volumes:
+  monolith-data:

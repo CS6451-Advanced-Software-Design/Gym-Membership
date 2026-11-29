@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<!-- Same Spring Boot as the Part 1 monolith in code/monolith/, so every service runs on the stack the team already knows -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.2</version>
+		<relativePath/>
+	</parent>
+	<groupId>gym</groupId>
+	<artifactId>services</artifactId>
+	<version>1.0.0</version>
+	<packaging>pom</packaging>
+	<name>services</name>
+	<description>Gym membership microservices: CS6451 Assignment Part 2</description>
+
+	<!-- One module per microservice. Each builds its own jar and image, and runs on its own; this parent only
+	     pins versions, so no service depends on another's code -->
+	<modules>
+		<module>gateway</module>
+	</modules>
+
+	<properties>
+		<java.version>21</java.version>
+		<!-- The Spring Cloud release train for Spring Boot 4.0 and 4.1 (start.spring.io, 29 Nov 2026) -->
+		<spring-cloud.version>2025.1.5</spring-cloud.version>
+	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+</project>

@@ -12,10 +12,11 @@ info:
     | Error | An [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem response. Its `detail` says what went wrong |
   version: "1.0"
 servers:
-- url: https://gym-membership-production-a725.up.railway.app
-  description: "The live app on Railway, deployed from main"
-- url: http://localhost:8080
-  description: The app started with ./mvnw spring-boot:run
+- url: https://gym-monolith.up.railway.app
+  description: "The live monolith on Railway, deployed from main"
+- url: http://monolith.localhost
+  description: "The monolith on this machine: docker compose up --build monolith from\
+    \ code/"
 tags:
 - name: Memberships
   description: "Signs members up and takes their memberships through their lifecycle.\

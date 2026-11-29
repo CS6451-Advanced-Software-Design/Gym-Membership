@@ -1,0 +1,7 @@
+name: monolith-prod
+values:
+  - key: baseUrl
+    value: 'https://gym-monolith.up.railway.app'
+    enabled: true
+    type: default
+    description: The live monolith on Railway, deployed from main

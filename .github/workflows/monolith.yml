@@ -1,13 +1,17 @@
-name: CI
+name: Monolith
 
+# Part 1, code/monolith: tests, metrics and the image Railway deploys. Runs only when the monolith or this workflow
+# changes; Part 2 has its own workflow, microservices.yml
 on:
   pull_request:
+    paths: ['code/monolith/**', 'code/postman/**', '.github/workflows/monolith.yml']
   push:
     branches: [main]
+    paths: ['code/monolith/**', 'code/postman/**', '.github/workflows/monolith.yml']
 
 # A newer push to the same branch cancels the run it replaces
 concurrency:
-  group: ci-${{ github.ref }}
+  group: monolith-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -23,7 +27,7 @@ env:
 
 jobs:
   tests:
-    name: ${{ matrix.name }}
+    name: 'Monolith: ${{ matrix.name }}'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -41,7 +45,7 @@ jobs:
             skip: -Dskip.unit -Dskip.integration -Dpmd.skip
     defaults:
       run:
-        working-directory: code
+        working-directory: code/monolith
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -57,13 +61,13 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ matrix.kind }}
-          path: code/target/jacoco.exec
+          path: code/monolith/target/jacoco.exec
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.kind == 'unit'
         with:
           name: gym-membership
-          path: code/target/gym-membership-*.jar
+          path: code/monolith/target/gym-membership-*.jar
 
       # The compiled classes the coverage was recorded against, and the PMD report, for the metrics job
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -71,12 +75,12 @@ jobs:
         with:
           name: analysis
           path: |
-            code/target/classes/
-            code/target/pmd.xml
-            code/target/reports/pmd.html
+            code/monolith/target/classes/
+            code/monolith/target/pmd.xml
+            code/monolith/target/reports/pmd.html
 
   metrics:
-    name: Metrics
+    name: 'Monolith: Metrics'
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -85,7 +89,7 @@ jobs:
       pull-requests: write
     defaults:
       run:
-        working-directory: code
+        working-directory: code/monolith
     steps:
       # Full history, not the default shallow clone, so SonarQube Cloud can blame lines to commits
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,16 +103,17 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: analysis
-          path: code/target
+          path: code/monolith/target
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: coverage-*
-          path: code/target/coverage
+          path: code/monolith/target/coverage
 
       # Each lane recorded its own coverage. Merge them so the report covers every kind of test
+      # Maven Central sometimes turns GitHub's runners away for a moment, so the tool downloads retry
       - name: Coverage
         run: |
-          curl -sLfo "$RUNNER_TEMP/jacococli.jar" "https://repo1.maven.org/maven2/org/jacoco/org.jacoco.cli/$JACOCO_VERSION/org.jacoco.cli-$JACOCO_VERSION-nodeps.jar"
+          curl -sLf --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/jacococli.jar" "https://repo1.maven.org/maven2/org/jacoco/org.jacoco.cli/$JACOCO_VERSION/org.jacoco.cli-$JACOCO_VERSION-nodeps.jar"
           java -jar "$RUNNER_TEMP/jacococli.jar" merge target/coverage/*/jacoco.exec --destfile target/jacoco.exec
           mkdir -p target/site/jacoco
           java -jar "$RUNNER_TEMP/jacococli.jar" report target/jacoco.exec --classfiles target/classes --sourcefiles src/main/java \
@@ -121,7 +126,7 @@ jobs:
       # CK logs through log4j 1.x, which warns when it has no config, so give it one that only prints warnings and errors
       - name: CK
         run: |
-          curl -sLfo "$RUNNER_TEMP/ck.jar" "https://repo1.maven.org/maven2/com/github/mauricioaniche/ck/$CK_VERSION/ck-$CK_VERSION-jar-with-dependencies.jar"
+          curl -sLf --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/ck.jar" "https://repo1.maven.org/maven2/com/github/mauricioaniche/ck/$CK_VERSION/ck-$CK_VERSION-jar-with-dependencies.jar"
           printf '%s\n' 'log4j.rootLogger=WARN, console' 'log4j.appender.console=org.apache.log4j.ConsoleAppender' 'log4j.appender.console.layout=org.apache.log4j.SimpleLayout' > "$RUNNER_TEMP/log4j.properties"
           mkdir -p target/ck
           java -Dlog4j.configuration="file:$RUNNER_TEMP/log4j.properties" -jar "$RUNNER_TEMP/ck.jar" src/main/java false 0 false target/ck/
@@ -145,7 +150,7 @@ jobs:
             echo "### PMD"
             echo "Violations: **$(grep -c '<violation' target/pmd.xml || true)**"
             echo
-            echo "Places where the code breaks a design or best-practice rule in \`code/pmd-ruleset.xml\`, e.g. a class doing too much (\`GodClass\`) or a caught exception losing its cause."
+            echo "Places where the code breaks a design or best-practice rule in \`code/monolith/pmd-ruleset.xml\`, e.g. a class doing too much (\`GodClass\`) or a caught exception losing its cause."
             echo
             echo "### CK: the 5 most coupled classes"
             echo "| Class | CBO | WMC | RFC | LOC |"
@@ -205,7 +210,7 @@ jobs:
         if: github.actor != 'dependabot[bot]'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:$SONAR_SCANNER_VERSION:sonar
+        run: ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:"$SONAR_SCANNER_VERSION":sonar
 
       # Kept for every run, so the "before" numbers for §9 exist without anyone remembering to save them
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -213,15 +218,15 @@ jobs:
         with:
           name: metrics
           path: |
-            code/target/jacoco.exec
-            code/target/site/jacoco/
-            code/target/pmd.xml
-            code/target/reports/pmd.html
-            code/target/ck/
+            code/monolith/target/jacoco.exec
+            code/monolith/target/site/jacoco/
+            code/monolith/target/pmd.xml
+            code/monolith/target/reports/pmd.html
+            code/monolith/target/ck/
 
-  # Catches a broken Dockerfile here, on every PR, instead of only when Railway tries to deploy it after a merge
+  # Catches a broken Dockerfile here, on the PR, instead of only when Railway tries to deploy it after a merge
   docker:
-    name: Docker build
+    name: 'Monolith: Docker build'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -229,4 +234,5 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
-        run: docker build -f code/Dockerfile code
+        run: docker build -f code/monolith/Dockerfile code/monolith
+
