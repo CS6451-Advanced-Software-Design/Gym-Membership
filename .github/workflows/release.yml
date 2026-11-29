@@ -1,6 +1,7 @@
 name: Release
 
-# Pushing a tag such as v0.2.0 builds that commit and attaches the runnable jar, the OpenAPI spec and the report PDF
+# Pushing a tag such as v0.2.0 builds that commit and attaches the runnable jars (the monolith and each microservice),
+# the OpenAPI spec and the report PDF
 # to its GitHub release. A release written by hand beforehand keeps its notes; otherwise the notes list the merged PRs
 on:
   push:
@@ -25,17 +26,22 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # The tag must match the version in pom.xml, so the jar's name and the release agree
+      # The tag must match the version in both pom.xml files, so the jars' names and the release agree
       - name: Check the version
         run: |
-          version=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in pom.xml"
-            exit 1
-          fi
+          for folder in . ../microservices; do
+            version=$(cd "$folder" && ./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in code/${folder#../}/pom.xml"
+              exit 1
+            fi
+          done
 
-      # Every kind of test runs again, so a release is never cut from a commit that fails them
+      # Every kind of test runs again, for both versions, so a release is never cut from a commit that fails them
       - run: ./mvnw -B verify
+      - name: Microservices
+        working-directory: code/microservices
+        run: ./mvnw -B verify
 
       - uses: ./.github/actions/setup-report
 
@@ -54,4 +60,4 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
           fi
           gh release upload "$GITHUB_REF_NAME" "target/gym-membership-${GITHUB_REF_NAME#v}.jar" postman/specs/openapi.yaml \
-            "../report-$GITHUB_REF_NAME.pdf" --clobber
+            ../microservices/*/target/*-"${GITHUB_REF_NAME#v}".jar "../../report-$GITHUB_REF_NAME.pdf" --clobber

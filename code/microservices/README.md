@@ -64,3 +64,14 @@ failed POST /bookings/nope/attended -> attendance in 10 ms: 404
 ```
 
 The gateway gives each request an `X-Request-Id` and forwards it, so a service can log the same id. A service that is down gets 503 with its name, after at most 2 seconds.
+
+## CI and deploys
+
+Each version has its own workflow, which runs only when its folder changes:
+
+| Workflow | Runs on | Jobs |
+| --- | --- | --- |
+| [Monolith](../../.github/workflows/monolith.yml) | `code/monolith/**` | Unit, integration and end-to-end tests, Metrics (coverage, PMD, CK, SonarQube), Docker build |
+| [Microservices](../../.github/workflows/microservices.yml) | `code/microservices/**`, `code/compose.yaml`, and `code/monolith/**` since Compose runs it | Build and tests, a Docker build per service, and an end-to-end run: Compose up, then one request per route through the gateway |
+
+Railway deploys both from [.railway/railway.ts](../../.railway/railway.ts): the monolith as `gym-membership`, and the gateway as `gateway` at https://gym-gateway-production.up.railway.app, which reaches the monolith over Railway's private network. When your service is ready, add it there as well (its `SERVICE`, its watch patterns, a volume) and point the gateway's `*_URI` at it, then add it to the Docker build matrix in the Microservices workflow. [Deploy check](../../.github/workflows/deploy-check.yml) confirms each deploy went live.

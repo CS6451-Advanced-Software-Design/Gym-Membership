@@ -1,10 +1,11 @@
 name: Deploy check
 
-# Confirms Railway's redeploy actually went live. Railway waits for every check on a commit to pass before it
+# Confirms Railway's redeploy actually went live, for whichever service it deployed: the monolith or the gateway. Railway waits for every check on a commit to pass before it
 # deploys (checkSuites in .railway/railway.ts), so this can't run on the push itself: it would wait for a deploy
 # that is waiting for it, and the deploy would be skipped. Instead it runs when Railway reports a successful
 # deployment back to GitHub, then polls the live app's /actuator/info (git.commit.id.full, read from Railway's
-# RAILWAY_GIT_COMMIT_SHA at runtime) until it matches the deployed commit
+# RAILWAY_GIT_COMMIT_SHA at runtime) until it matches the deployed commit. Railway names the deployment's
+# environment after the service, e.g. "gateway / production", which picks the address to poll
 on:
   deployment_status:
 
@@ -13,15 +14,23 @@ permissions:
 
 env:
   COMMIT: ${{ github.event.deployment.sha }}
-  LIVE_URL: https://gym-membership-production-a725.up.railway.app
+  ENVIRONMENT: ${{ github.event.deployment.environment }}
+  MONOLITH_URL: https://gym-membership-production-a725.up.railway.app
+  GATEWAY_URL: https://gym-gateway-production.up.railway.app
 
 jobs:
   check:
-    name: Live app on latest commit
+    name: Live ${{ startsWith(github.event.deployment.environment, 'gateway') && 'gateway' || 'monolith' }} on latest commit
     if: github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Pick the service's address
+        run: |
+          case "$ENVIRONMENT" in
+            gateway*) echo "LIVE_URL=$GATEWAY_URL" >> "$GITHUB_ENV" ;;
+            *) echo "LIVE_URL=$MONOLITH_URL" >> "$GITHUB_ENV" ;;
+          esac
       - name: Poll until the live app reports this commit
         run: |
           for attempt in $(seq 1 20); do

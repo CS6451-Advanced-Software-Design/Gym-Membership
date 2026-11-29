@@ -1,13 +1,17 @@
-name: CI
+name: Monolith
 
+# Part 1, code/monolith: tests, metrics and the image Railway deploys. Runs only when the monolith or this workflow
+# changes; Part 2 has its own workflow, microservices.yml
 on:
   pull_request:
+    paths: ['code/monolith/**', '.github/workflows/monolith.yml']
   push:
     branches: [main]
+    paths: ['code/monolith/**', '.github/workflows/monolith.yml']
 
 # A newer push to the same branch cancels the run it replaces
 concurrency:
-  group: ci-${{ github.ref }}
+  group: monolith-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -205,7 +209,7 @@ jobs:
         if: github.actor != 'dependabot[bot]'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:$SONAR_SCANNER_VERSION:sonar
+        run: ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:"$SONAR_SCANNER_VERSION":sonar
 
       # Kept for every run, so the "before" numbers for §9 exist without anyone remembering to save them
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -219,7 +223,7 @@ jobs:
             code/monolith/target/reports/pmd.html
             code/monolith/target/ck/
 
-  # Catches a broken Dockerfile here, on every PR, instead of only when Railway tries to deploy it after a merge
+  # Catches a broken Dockerfile here, on the PR, instead of only when Railway tries to deploy it after a merge
   docker:
     name: Docker build
     runs-on: ubuntu-latest
@@ -231,28 +235,3 @@ jobs:
       - name: Build the image
         run: docker build -f code/monolith/Dockerfile code/monolith
 
-  # Part 2: builds every microservice, then starts the whole system with Compose and sends a request through the
-  # gateway, so a broken route, Dockerfile or Compose file fails the PR
-  services:
-    name: Services
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-      - name: Build
-        working-directory: code/microservices
-        run: ./mvnw -B verify
-      - name: Start the system
-        run: docker compose -f code/compose.yaml up --build --detach --wait
-      - name: Request through the gateway
-        run: curl -fsS http://localhost:8080/plans
-      - name: Gateway logs
-        if: always()
-        run: docker compose -f code/compose.yaml logs gateway
