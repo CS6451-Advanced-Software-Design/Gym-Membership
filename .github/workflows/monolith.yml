@@ -27,7 +27,7 @@ env:
 
 jobs:
   tests:
-    name: ${{ matrix.name }}
+    name: 'Monolith: ${{ matrix.name }}'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -80,7 +80,7 @@ jobs:
             code/monolith/target/reports/pmd.html
 
   metrics:
-    name: Metrics
+    name: 'Monolith: Metrics'
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -225,7 +225,7 @@ jobs:
 
   # Catches a broken Dockerfile here, on the PR, instead of only when Railway tries to deploy it after a merge
   docker:
-    name: Docker build
+    name: 'Monolith: Docker build'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

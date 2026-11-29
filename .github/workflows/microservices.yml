@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   tests:
-    name: Build and tests
+    name: 'Microservices: Tests'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -38,7 +38,7 @@ jobs:
 
   # One image per service, built the way Railway builds it, so a broken Dockerfile or module fails here
   docker:
-    name: Docker build (${{ matrix.service }})
+    name: 'Microservices: Docker build (${{ matrix.service }})'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -51,7 +51,7 @@ jobs:
         run: docker build --build-arg SERVICE=${{ matrix.service }} code/microservices
 
   compose:
-    name: End-to-end through the gateway
+    name: 'Microservices: End-to-end tests'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

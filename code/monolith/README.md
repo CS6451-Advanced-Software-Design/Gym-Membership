@@ -34,13 +34,13 @@ Every test is one of three kinds, told apart by the end of its class name:
 ./mvnw verify -Dskip.unit -Dskip.integration
 ```
 
-CI runs each kind as its own check (**Unit tests**, **Integration tests**, **End-to-end tests**) and merges their coverage. Then:
+CI runs each kind as its own check (**Monolith: Unit tests**, **Monolith: Integration tests**, **Monolith: End-to-end tests**) and merges their coverage. Then:
 
 | Check | What fails it |
 | --- | --- |
-| **Metrics** | Line coverage below 90%, or PMD's `GodClass` or `CouplingBetweenObjects` coming back (§9 removed them). It also runs CK and the [SonarQube Cloud](https://sonarcloud.io/project/overview?id=CS6451-Advanced-Software-Design_Gym-Membership) scan, which reuses the merged coverage |
+| **Monolith: Metrics** | Line coverage below 90%, or PMD's `GodClass` or `CouplingBetweenObjects` coming back (§9 removed them). It also runs CK and the [SonarQube Cloud](https://sonarcloud.io/project/overview?id=CS6451-Advanced-Software-Design_Gym-Membership) scan, which reuses the merged coverage |
 | **SonarCloud Code Analysis** | SonarQube's quality gate on the new code |
-| **Docker build** | A `code/monolith/Dockerfile` that no longer builds, caught on the PR instead of on Railway after the merge |
+| **Monolith: Docker build** | A `code/monolith/Dockerfile` that no longer builds, caught on the PR instead of on Railway after the merge |
 
 ## Postman
 
