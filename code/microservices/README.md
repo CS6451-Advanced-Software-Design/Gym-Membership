@@ -29,7 +29,7 @@ Until a service exists, [compose.yaml](../compose.yaml) points its route at the 
 | Service | Owner | Paths (the monolith's own) | Port without Docker |
 | --- | --- | --- | --- |
 | member | Dhruv | `/members/{memberId}` | 8081 |
-| membership | Bharat | `/plans`, `/memberships/**`, `/membership-checks` | 8082 |
+| membership | Dhruv | `/plans`, `/memberships/**`, `/membership-checks` | 8082 |
 | attendance | Bharat | `/members/{memberId}/check-ins`, `/bookings/{bookingId}/attended`, `/bookings/{bookingId}/no-show` | 8083 |
 | scheduling | Dinesh | `/classes/**`, `/bookings/**`, `/members/{memberId}/bookings/undo` | 8084 |
 | billing | Chirag | `/memberships/{membershipId}/invoices`, `/billing-runs` | 8085 |
