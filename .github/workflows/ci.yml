@@ -41,7 +41,7 @@ jobs:
             skip: -Dskip.unit -Dskip.integration -Dpmd.skip
     defaults:
       run:
-        working-directory: monolith
+        working-directory: code/monolith
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -57,13 +57,13 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ matrix.kind }}
-          path: monolith/target/jacoco.exec
+          path: code/monolith/target/jacoco.exec
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.kind == 'unit'
         with:
           name: gym-membership
-          path: monolith/target/gym-membership-*.jar
+          path: code/monolith/target/gym-membership-*.jar
 
       # The compiled classes the coverage was recorded against, and the PMD report, for the metrics job
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -71,9 +71,9 @@ jobs:
         with:
           name: analysis
           path: |
-            monolith/target/classes/
-            monolith/target/pmd.xml
-            monolith/target/reports/pmd.html
+            code/monolith/target/classes/
+            code/monolith/target/pmd.xml
+            code/monolith/target/reports/pmd.html
 
   metrics:
     name: Metrics
@@ -85,7 +85,7 @@ jobs:
       pull-requests: write
     defaults:
       run:
-        working-directory: monolith
+        working-directory: code/monolith
     steps:
       # Full history, not the default shallow clone, so SonarQube Cloud can blame lines to commits
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,11 +99,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: analysis
-          path: monolith/target
+          path: code/monolith/target
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: coverage-*
-          path: monolith/target/coverage
+          path: code/monolith/target/coverage
 
       # Each lane recorded its own coverage. Merge them so the report covers every kind of test
       - name: Coverage
@@ -145,7 +145,7 @@ jobs:
             echo "### PMD"
             echo "Violations: **$(grep -c '<violation' target/pmd.xml || true)**"
             echo
-            echo "Places where the code breaks a design or best-practice rule in \`monolith/pmd-ruleset.xml\`, e.g. a class doing too much (\`GodClass\`) or a caught exception losing its cause."
+            echo "Places where the code breaks a design or best-practice rule in \`code/monolith/pmd-ruleset.xml\`, e.g. a class doing too much (\`GodClass\`) or a caught exception losing its cause."
             echo
             echo "### CK: the 5 most coupled classes"
             echo "| Class | CBO | WMC | RFC | LOC |"
@@ -213,11 +213,11 @@ jobs:
         with:
           name: metrics
           path: |
-            monolith/target/jacoco.exec
-            monolith/target/site/jacoco/
-            monolith/target/pmd.xml
-            monolith/target/reports/pmd.html
-            monolith/target/ck/
+            code/monolith/target/jacoco.exec
+            code/monolith/target/site/jacoco/
+            code/monolith/target/pmd.xml
+            code/monolith/target/reports/pmd.html
+            code/monolith/target/ck/
 
   # Catches a broken Dockerfile here, on every PR, instead of only when Railway tries to deploy it after a merge
   docker:
@@ -229,7 +229,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
-        run: docker build -f monolith/Dockerfile monolith
+        run: docker build -f code/monolith/Dockerfile code/monolith
 
   # Part 2: builds every microservice, then starts the whole system with Compose and sends a request through the
   # gateway, so a broken route, Dockerfile or Compose file fails the PR
@@ -247,12 +247,12 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Build
-        working-directory: microservices
+        working-directory: code/microservices
         run: ./mvnw -B verify
       - name: Start the system
-        run: docker compose up --build --detach --wait
+        run: docker compose -f code/compose.yaml up --build --detach --wait
       - name: Request through the gateway
         run: curl -fsS http://localhost:8080/plans
       - name: Gateway logs
         if: always()
-        run: docker compose logs gateway
+        run: docker compose -f code/compose.yaml logs gateway

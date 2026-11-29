@@ -1,4 +1,4 @@
-# Runs the gym system as microservices behind the gateway: `docker compose up --build`, then use
+# Runs the gym system as microservices behind the gateway: `docker compose up --build` from code/, then use
 # http://localhost:8080 exactly as the Part 1 API.
 #
 # Strangler fig: until a team member's service exists, its route points at the Part 1 monolith, so the whole API

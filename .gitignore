@@ -16,7 +16,7 @@ node_modules/
 !**/src/**/build/
 
 # JSON files the running app writes
-monolith/data/
+code/monolith/data/
 
 # The Railway SDK that .railway/railway.ts is checked against
 .railway/node_modules/

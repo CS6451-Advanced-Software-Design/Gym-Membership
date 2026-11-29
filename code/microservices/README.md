@@ -15,7 +15,7 @@ flowchart LR
 ## Run it
 
 ```bash
-docker compose up --build    # from the repo root
+docker compose up --build    # from code/
 curl localhost:8080/plans
 ```
 
