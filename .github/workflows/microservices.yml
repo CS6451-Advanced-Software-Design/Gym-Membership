@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [gateway]
+        service: [gateway, member]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
@@ -91,6 +91,26 @@ jobs:
           expect GET /classes 200 scheduling
           expect POST /bookings/unknown/cancel 404 scheduling
           expect POST "/members/$member/bookings/undo" 422 scheduling
+      # A service built but not yet routed (its data moves with another's) is checked inside the Compose network,
+      # where the other services will call it
+      - name: Requests to the Member service
+        run: |
+          member() { docker compose -f code/compose.yaml exec -T member curl -sS -w '\n%{http_code}' "$@"; }
+          check() {
+            status=$(echo "$2" | tail -1)
+            if [ "$status" != "$1" ]; then
+              echo "::error::Member service answered $status, expected $1: $(echo "$2" | head -1)"
+              exit 1
+            fi
+          }
+          created=$(member -X POST -H 'Content-Type: application/json' \
+            -d '{"name":"Ann Byrne","email":"ann.byrne@example.com"}' localhost:8080/members)
+          check 201 "$created"
+          id=$(echo "$created" | head -1 | jq -r .memberId)
+          check 200 "$(member localhost:8080/members/$id)"
+          check 200 "$(member "localhost:8080/members?email=ann.byrne@example.com")"
+          check 404 "$(member localhost:8080/members/m-unknown)"
+          echo "Member service: register, read, find by email and 404 all answered as expected"
       - name: Gateway logs
         if: always()
         run: docker compose -f code/compose.yaml logs gateway

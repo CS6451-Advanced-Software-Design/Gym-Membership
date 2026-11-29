@@ -29,6 +29,19 @@ services:
       monolith:
         condition: service_healthy
 
+  # Dhruv's Member service: owns members.json. The gateway's MEMBER_URI moves here together with MEMBERSHIP_URI,
+  # because sign-up (Membership) is what creates members: switched alone, new sign-ups would still land in the monolith
+  member:
+    build:
+      context: microservices
+      args:
+        SERVICE: member
+    environment:
+      PORT: "8080"
+    volumes:
+      - member-data:/data
+    healthcheck: *healthcheck
+
   # The Part 1 monolith from monolith/, unchanged. It serves every route no service has taken over yet
   monolith:
     build: monolith
@@ -49,3 +62,4 @@ services:
 
 volumes:
   monolith-data:
+  member-data:
