@@ -3,9 +3,11 @@ cloudResources:
   collections:
     ../postman/collections/Gym Membership API: 26816728-8229b64f-3b58-443e-8538-004cd2f66477
   environments:
-    ../postman/environments/monolith-local.environment.yaml: 26816728-b1e91ca4-4576-46a1-a760-6772771e1fbd
+    ../postman/environments/monolith-local.environment.yaml: 26816728-b33ba877-ff5e-4619-9c13-993be25051b4
     ../postman/environments/mock.environment.yaml: 26816728-bca93d11-a306-4b5c-998e-d74464a8c4d6
-    ../postman/environments/monolith-prod.environment.yaml: 26816728-06c8ea7c-b04e-43e9-9c1c-c93e98d6f1ba
+    ../postman/environments/monolith-prod.environment.yaml: 26816728-df37b003-42da-493b-bc5e-7dfa4fd9dbed
+    ../postman/environments/microservices-local.environment.yaml: 26816728-f77b31af-2042-41ec-ace8-3aeb7cc97af1
+    ../postman/environments/microservices-prod.environment.yaml: 26816728-9c6f74b6-f4d6-4233-a8f9-330d8fe75cba
   specs:
     ../postman/specs/openapi.yaml: 1fc570f6-e9f5-4207-bc7f-c17281e9a417
 workspace:

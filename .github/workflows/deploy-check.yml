@@ -1,12 +1,15 @@
 name: Deploy check
 
-# Confirms Railway's redeploy actually went live, for whichever version it deployed: the monolith, or the
-# microservices through their gateway. Railway waits for every check on a commit to pass before it
+# Confirms Railway's redeploy actually went live. Railway waits for every check on a commit to pass before it
 # deploys (checkSuites in .railway/railway.ts), so this can't run on the push itself: it would wait for a deploy
 # that is waiting for it, and the deploy would be skipped. Instead it runs when Railway reports a successful
-# deployment back to GitHub, then polls the live app's /actuator/info (git.commit.id.full, read from Railway's
-# RAILWAY_GIT_COMMIT_SHA at runtime) until it matches the deployed commit. Railway names the deployment's
-# environment after the service, e.g. "gateway / production", which picks the address to poll
+# deployment back to GitHub, then polls each live service's /actuator/info (git.commit.id.full, read from Railway's
+# RAILWAY_GIT_COMMIT_SHA at runtime) until one of them reports the deployed commit.
+#
+# Railway reports every deployment under the same environment ("gym-membership / production") whichever service it
+# deployed, so the check can't tell which one it was; it polls both. A merge only redeploys the services whose
+# watch patterns it touches, so the other one rightly stays on an older commit. A sleeping service wakes on the
+# first request, which the retries cover
 on:
   deployment_status:
 
@@ -15,33 +18,27 @@ permissions:
 
 env:
   COMMIT: ${{ github.event.deployment.sha }}
-  ENVIRONMENT: ${{ github.event.deployment.environment }}
-  MONOLITH_URL: https://gym-monolith.up.railway.app
-  MICROSERVICES_URL: https://gym-microservices.up.railway.app
+  SERVICES: https://gym-monolith.up.railway.app https://gym-microservices.up.railway.app
 
 jobs:
   check:
-    name: Live ${{ startsWith(github.event.deployment.environment, 'gateway') && 'microservices' || 'monolith' }} on latest commit
+    name: Live app on latest commit
     if: github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Pick the service's address
-        run: |
-          case "$ENVIRONMENT" in
-            gateway*) echo "LIVE_URL=$MICROSERVICES_URL" >> "$GITHUB_ENV" ;;
-            *) echo "LIVE_URL=$MONOLITH_URL" >> "$GITHUB_ENV" ;;
-          esac
-      - name: Poll until the live app reports this commit
+      - name: Poll until a live service reports this commit
         run: |
           for attempt in $(seq 1 20); do
-            live=$(curl -sf "$LIVE_URL/actuator/info" | jq -r '.git.commit.id.full // empty' || true)
-            if [ "$live" = "$COMMIT" ]; then
-              echo "Live app is on $live, matches this commit."
-              exit 0
-            fi
-            echo "Attempt $attempt/20: live app reports '${live:-no response}', waiting for $COMMIT..."
+            for service in $SERVICES; do
+              live=$(curl -sf --max-time 30 "$service/actuator/info" | jq -r '.git.commit.id.full // empty' || true)
+              if [ "$live" = "$COMMIT" ]; then
+                echo "$service is on $live, matches this commit."
+                exit 0
+              fi
+              echo "Attempt $attempt/20: $service reports '${live:-no response}'"
+            done
             sleep 20
           done
-          echo "::error::Live app never reported commit $COMMIT after 20 attempts (~7 minutes)"
+          echo "::error::No live service reported commit $COMMIT after 20 attempts (~7 minutes)"
           exit 1

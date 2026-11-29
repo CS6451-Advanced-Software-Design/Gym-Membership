@@ -1,12 +1,13 @@
 # One Dockerfile for every service: Compose passes the module to build as SERVICE (gateway, billing, ...)
 ARG SERVICE
 
-# Builds that module's jar. Tests run in CI, so they are skipped here; the Maven cache survives between builds
+# Builds that module's jar. Tests run in CI, so they are skipped here. No BuildKit cache mount: Railway only accepts
+# one with an id tied to a single Railway service, and this Dockerfile serves them all
 FROM eclipse-temurin:21-jdk-noble AS build
 ARG SERVICE
 WORKDIR /app
 COPY . .
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q package -pl "$SERVICE" -am -DskipTests \
+RUN ./mvnw -B -q package -pl "$SERVICE" -am -DskipTests \
     && cp "$SERVICE"/target/"$SERVICE"-*.jar app.jar
 
 # Runs the jar on a JRE. A service keeps its JSON files in /data, on a volume of its own
