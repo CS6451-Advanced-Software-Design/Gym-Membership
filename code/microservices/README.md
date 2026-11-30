@@ -13,7 +13,7 @@ flowchart LR
     member[member: DineshReddy]
     membership[membership: Dhruv]
     attendance[attendance: DineshReddy]
-    scheduling[scheduling: Bharat]
+    scheduling[scheduling: Bharat + DineshReddy]
     billing[billing: Chirag]
     membership -->|"register and find members"| member
     membership -->|"first, final and arrears bills, referral credits"| billing
@@ -24,6 +24,8 @@ flowchart LR
 Each service owns its own JSON files. The arrows between services are the requests that replace reading another feature's data in the monolith.
 
 **Rebalance (30 Nov):** `attendance` moves from Bharat to DineshReddy, since check-in was Member's in Part 1 and Member was otherwise by far the smallest service. Paths and routing are unchanged — `attendance` was already its own service with its own gateway route and `ATTENDANCE_URI`, so this is a change of who builds it, not of the gateway (Chirag's `RouteConfiguration`, `ServiceProperties` and `compose.yaml` stay exactly as they are). DineshReddy's `member` also becomes the home of the shared `Notification` adapter that Membership and Billing call to send messages — an internal adapter, not a routed path, so it doesn't touch the gateway either.
+
+**Shared scheduling (30 Nov):** Scheduling is now shared, Bharat is working on booking rules (book, waitlist, cancel, fees) + undo + the calls to membership and billing whereas DineshReddy is working on `/classes` (the schedule), the module setup, JSON adapters, Compose, CI and the E2E tests. This sharing was done to even out the load.
 
 ## Run it
 
@@ -44,7 +46,7 @@ Until a service exists, [compose.yaml](../compose.yaml) points its route at the 
 | member | DineshReddy | `/members/{memberId}` | 8081 |
 | membership | Dhruv | `/plans`, `/memberships/**`, `/membership-checks` | 8082 |
 | attendance | DineshReddy | `/members/{memberId}/check-ins`, `/bookings/{bookingId}/attended`, `/bookings/{bookingId}/no-show` | 8083 |
-| scheduling | Bharat | `/classes/**`, `/bookings/**`, `/members/{memberId}/bookings/undo` | 8084 |
+| scheduling | Bharat (booking rules, undo); DineshReddy (classes, setup, E2E tests) | `/classes/**`, `/bookings/**`, `/members/{memberId}/bookings/undo` | 8084 |
 | billing | Chirag | `/memberships/{membershipId}/invoices`, `/billing-runs` | 8085 |
 
 Routes are in [RouteConfiguration](gateway/src/main/java/gym/gateway/RouteConfiguration.java). The more specific ones come first, because they carve paths out of another service's prefix.
