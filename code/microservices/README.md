@@ -12,7 +12,7 @@ flowchart LR
     routes --> member & membership & attendance & scheduling & billing
     member[member: DineshReddy]
     membership[membership: Dhruv]
-    attendance[attendance: Bharat]
+    attendance[attendance: DineshReddy]
     scheduling[scheduling: Bharat]
     billing[billing: Chirag]
     membership -->|"register and find members"| member
@@ -22,6 +22,8 @@ flowchart LR
 ```
 
 Each service owns its own JSON files. The arrows between services are the requests that replace reading another feature's data in the monolith.
+
+**Rebalance (30 Nov):** `attendance` moves from Bharat to DineshReddy, since check-in was Member's in Part 1 and Member was otherwise by far the smallest service. Paths and routing are unchanged — `attendance` was already its own service with its own gateway route and `ATTENDANCE_URI`, so this is a change of who builds it, not of the gateway (Chirag's `RouteConfiguration`, `ServiceProperties` and `compose.yaml` stay exactly as they are). DineshReddy's `member` also becomes the home of the shared `Notification` adapter that Membership and Billing call to send messages — an internal adapter, not a routed path, so it doesn't touch the gateway either.
 
 ## Run it
 
@@ -41,7 +43,7 @@ Until a service exists, [compose.yaml](../compose.yaml) points its route at the 
 | --- | --- | --- | --- |
 | member | DineshReddy | `/members/{memberId}` | 8081 |
 | membership | Dhruv | `/plans`, `/memberships/**`, `/membership-checks` | 8082 |
-| attendance | Bharat | `/members/{memberId}/check-ins`, `/bookings/{bookingId}/attended`, `/bookings/{bookingId}/no-show` | 8083 |
+| attendance | DineshReddy | `/members/{memberId}/check-ins`, `/bookings/{bookingId}/attended`, `/bookings/{bookingId}/no-show` | 8083 |
 | scheduling | Bharat | `/classes/**`, `/bookings/**`, `/members/{memberId}/bookings/undo` | 8084 |
 | billing | Chirag | `/memberships/{membershipId}/invoices`, `/billing-runs` | 8085 |
 
@@ -89,6 +91,8 @@ Each version has its own workflow, which runs only when its folder changes:
 | --- | --- | --- |
 | [Monolith](../../.github/workflows/monolith.yml) | `code/monolith/**` | Monolith: Unit tests, Integration tests, End-to-end tests, Metrics (coverage, PMD, CK, SonarQube), Docker build |
 | [Microservices](../../.github/workflows/microservices.yml) | `code/microservices/**`, `code/compose.yaml`, and `code/monolith/**` since Compose runs it | Microservices: Tests, Docker build (one per service), End-to-end tests (Compose up, then one request per route through the gateway) |
+
+**Metrics (DineshReddy, confirmed with Chirag):** the Microservices workflow has no equivalent to the Monolith workflow's `metrics` job yet, so no microservice gets coverage, CK, PMD or SonarQube checked. Adding that job (looping over whichever service modules exist) is in progress, mirroring [the monolith's `metrics` job](../../.github/workflows/monolith.yml).
 
 Railway deploys both from [.railway/railway.ts](../../.railway/railway.ts): the monolith as `gym-membership`, and the gateway as `gateway` at https://gym-microservices.up.railway.app, which reaches the monolith over Railway's private network. When your service is ready, add it there as well (its `SERVICE`, its watch patterns, a volume) and point the gateway's `*_URI` at it, then add it to the Docker build matrix in the Microservices workflow. [Deploy check](../../.github/workflows/deploy-check.yml) confirms each deploy went live.
 
