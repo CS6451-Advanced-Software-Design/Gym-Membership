@@ -22,12 +22,27 @@ services:
       MEMBER_URI: http://monolith:8080
       MEMBERSHIP_URI: http://monolith:8080
       ATTENDANCE_URI: http://monolith:8080
-      SCHEDULING_URI: http://monolith:8080
+      SCHEDULING_URI: http://scheduling:8080
       BILLING_URI: http://monolith:8080
     healthcheck: *healthcheck
     depends_on:
       monolith:
         condition: service_healthy
+
+  # DineshReddy's scaffold, Bharat's Scheduling service once built: classes, bookings, waitlist and undo.
+  # Empty for now - the base (domain, repositories, BookingService) and the JSON adapters follow
+  scheduling:
+    build:
+      context: microservices
+      args:
+        SERVICE: scheduling
+    environment:
+      PORT: "8080"
+      MEMBERSHIP_URI: http://membership:8080
+      BILLING_URI: http://billing:8080
+    volumes:
+      - scheduling-data:/data
+    healthcheck: *healthcheck
 
   # Dhruv's Membership service: owns memberships.json, and calls the Member service (DineshReddy) at sign-up and the
   # Billing service (Chirag) for every charge. Until those two are in this file, sign-ups answer 503 with nothing stored
@@ -65,3 +80,4 @@ services:
 volumes:
   monolith-data:
   membership-data:
+  scheduling-data:
