@@ -21,6 +21,7 @@
 	<modules>
 		<module>gateway</module>
 		<module>membership</module>
+		<module>billing</module>
 	</modules>
 
 	<properties>
