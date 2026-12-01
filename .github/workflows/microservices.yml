@@ -107,7 +107,7 @@ jobs:
           check 200 "$(membership localhost:8080/memberships)"
           check 200 "$(membership -X POST localhost:8080/membership-checks)"
           check 404 "$(membership localhost:8080/memberships/ms-unknown)"
-          # Until the Member and Billing services are in compose.yaml, a sign-up can't reach them, answers 503 and
+          # Until the Member service is in compose.yaml, a sign-up can't register the member, answers 503 and
           # stores nothing. Expect 201 here once both are
           check 503 "$(membership -X POST -H 'Content-Type: application/json' \
             -d '{"name":"Bob Ryan","email":"bob.ryan@example.com","plan":"MONTHLY"}' localhost:8080/memberships)"
@@ -117,6 +117,24 @@ jobs:
             exit 1
           fi
           echo "Membership service: plans, memberships, checks, 404 and the 503 with nothing left behind all as expected"
+      # Billing runs beside the monolith until the Member service exists, so it too is checked inside the Compose
+      # network. It asks the real Membership service, so an unknown membership is Membership's 404
+      - name: Requests to the Billing service
+        run: |
+          billing() { docker compose -f code/compose.yaml exec -T billing curl -sS -w '\n%{http_code}' "$@"; }
+          check() {
+            status=$(echo "$2" | tail -1)
+            if [ "$status" != "$1" ]; then
+              echo "::error::Billing service answered $status, expected $1: $(echo "$2" | head -1)"
+              exit 1
+            fi
+          }
+          check 404 "$(billing localhost:8080/memberships/ms-unknown/invoices)"
+          check 404 "$(billing -X POST -H 'Content-Type: application/json' -d '{"membershipId":"ms-unknown"}' localhost:8080/invoices/final)"
+          check 400 "$(billing -X POST -H 'Content-Type: application/json' -d '{}' localhost:8080/referral-credits)"
+          # No memberships yet, so a run bills nobody, and asks Member for nothing
+          check 201 "$(billing -X POST -H 'Content-Type: application/json' -d '{"period":"2026-11"}' localhost:8080/billing-runs)"
+          echo "Billing service: Membership's 404, validation and an empty billing run all as expected"
       - name: Gateway logs
         if: always()
         run: docker compose -f code/compose.yaml logs gateway

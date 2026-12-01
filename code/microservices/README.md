@@ -90,7 +90,7 @@ Each version has its own workflow, which runs only when its folder changes:
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
 | [Monolith](../../.github/workflows/monolith.yml) | `code/monolith/**` | Monolith: Unit tests, Integration tests, End-to-end tests, Metrics (coverage, PMD, CK, SonarQube), Docker build |
-| [Microservices](../../.github/workflows/microservices.yml) | `code/microservices/**`, `code/compose.yaml`, and `code/monolith/**` since Compose runs it | Microservices: Tests, Docker build (one per service), End-to-end tests (Compose up, then one request per route through the gateway) |
+| [Microservices](../../.github/workflows/microservices.yml) | `code/microservices/**`, `code/compose.yaml`, and `code/monolith/**` since Compose runs it | Microservices: Tests, Docker build (one per service), End-to-end tests (Compose up, then one request per route through the gateway, and checks on the Membership and Billing services inside the Compose network) |
 
 **Metrics (DineshReddy, confirmed with Chirag):** the Microservices workflow has no equivalent to the Monolith workflow's `metrics` job yet, so no microservice gets coverage, CK, PMD or SonarQube checked. Adding that job (looping over whichever service modules exist) is in progress, mirroring [the monolith's `metrics` job](../../.github/workflows/monolith.yml).
 
