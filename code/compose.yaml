@@ -59,6 +59,22 @@ services:
       - membership-data:/data
     healthcheck: *healthcheck
 
+  # Chirag's Billing service: owns invoices.json and charges.json, and asks Membership (Dhruv) for memberships and
+  # plans and Member (DineshReddy) for member details. The gateway's BILLING_URI stays on the monolith until Member
+  # exists too, then Membership, Member and Billing switch over together
+  billing:
+    build:
+      context: microservices
+      args:
+        SERVICE: billing
+    environment:
+      PORT: "8080"
+      MEMBER_URI: http://member:8080
+      MEMBERSHIP_URI: http://membership:8080
+    volumes:
+      - billing-data:/data
+    healthcheck: *healthcheck
+
   # The Part 1 monolith from monolith/, unchanged. It serves every route no service has taken over yet
   monolith:
     build: monolith
@@ -81,3 +97,4 @@ volumes:
   monolith-data:
   membership-data:
   scheduling-data:
+  billing-data:
