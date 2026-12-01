@@ -11,10 +11,11 @@ import java.util.Objects;
  * @param membershipId the membership, e.g. to charge a fee to
  * @param memberId who holds it
  * @param plan its plan
+ * @param trial true while the membership is in its Trial, the only state that counts its bookings (BR-M2)
  * @param canBook the state allows another booking, and the plan allows a class at that time (BR-B5)
  * @param paysLateCancellationFee true unless on a Trial (BR-B3)
  */
-public record MembershipAccess(String membershipId, String memberId, PlanType plan, boolean canBook,
+public record MembershipAccess(String membershipId, String memberId, PlanType plan, boolean trial, boolean canBook,
         boolean paysLateCancellationFee) {
 
     public MembershipAccess {
