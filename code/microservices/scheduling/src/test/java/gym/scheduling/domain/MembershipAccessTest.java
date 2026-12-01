@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class MembershipAccessTest {
 
     private static MembershipAccess on(PlanType plan) {
-        return new MembershipAccess("ms1", "m1", plan, true, true);
+        return new MembershipAccess("ms1", "m1", plan, false, true, true);
     }
 
     @Test
@@ -29,8 +29,8 @@ class MembershipAccessTest {
 
     @Test
     void anAccessDecisionNeedsAMembershipAMemberAndAPlan() {
-        assertThrows(NullPointerException.class, () -> new MembershipAccess(null, "m1", PlanType.MONTHLY, true, true));
-        assertThrows(NullPointerException.class, () -> new MembershipAccess("ms1", null, PlanType.MONTHLY, true, true));
-        assertThrows(NullPointerException.class, () -> new MembershipAccess("ms1", "m1", null, true, true));
+        assertThrows(NullPointerException.class, () -> new MembershipAccess(null, "m1", PlanType.MONTHLY, false, true, true));
+        assertThrows(NullPointerException.class, () -> new MembershipAccess("ms1", null, PlanType.MONTHLY, false, true, true));
+        assertThrows(NullPointerException.class, () -> new MembershipAccess("ms1", "m1", null, false, true, true));
     }
 }
