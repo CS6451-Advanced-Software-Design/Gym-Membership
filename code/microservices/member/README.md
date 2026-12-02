@@ -1,8 +1,7 @@
 # Member service
 
-The Part 1 Member feature: profiles and check-in, plus Attendance (check-in was Member's in Part 1; the Part 2
-split's `attendance` service moved here rather than staying a fifth, very thin service). Port 8081 when run on
-its own, data in `members.json` and `check-ins.json` on its own volume.
+The Part 1 Member feature: profiles and check-in. Port 8081 when run on its own, data in `members.json` and
+`check-ins.json` on its own volume.
 
 The code is DineshReddy's Part 1 Member code moved over: `Member`, `CheckIn`, `MemberService`, the JSON
 adapters and the notification adapter, unchanged. What changed is where the check-in rule comes from: the
@@ -38,5 +37,6 @@ doesn't answer within 2 s, check-in gets a 503 problem; viewing a profile and re
 ## Switching the gateway over
 
 `MEMBER_URI` moves off the monolith once this service exists, since Membership and Billing both call it
-directly. `ATTENDANCE_URI` points here too, since attended/no-show marking moved here with check-in - that
-still needs a call out to Scheduling (which owns the booking being marked), not yet built.
+directly. Marking a booking attended or a no-show (UC8) stayed on Scheduling instead of moving here —
+Scheduling already owns the booking, the class and the call to Billing for the no-show fee, so there was
+nothing to gain from a cross-service round trip back from Member. `ATTENDANCE_URI` points at `scheduling`.

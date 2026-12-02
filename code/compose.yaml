@@ -21,7 +21,7 @@ services:
     environment:
       MEMBER_URI: http://member:8080
       MEMBERSHIP_URI: http://monolith:8080
-      ATTENDANCE_URI: http://member:8080
+      ATTENDANCE_URI: http://scheduling:8080
       SCHEDULING_URI: http://scheduling:8080
       BILLING_URI: http://monolith:8080
     healthcheck: *healthcheck
@@ -29,8 +29,8 @@ services:
       monolith:
         condition: service_healthy
 
-  # DineshReddy's Member service: owns members.json and check-ins.json, profiles, check-in and marking a booking
-  # attended/no-show (folded in from Attendance). Calls Scheduling to update the booking itself
+  # DineshReddy's Member service: owns members.json and check-ins.json, profiles and check-in. Marking a booking
+  # attended/no-show moved to Scheduling instead (ATTENDANCE_URI), which already owns the booking being marked
   member:
     build:
       context: microservices
@@ -44,8 +44,8 @@ services:
       - member-data:/data
     healthcheck: *healthcheck
 
-  # DineshReddy's scaffold, Bharat's Scheduling service once built: classes, bookings, waitlist and undo.
-  # Empty for now - the base (domain, repositories, BookingService) and the JSON adapters follow
+  # Shared between Bharat and DineshReddy: classes, bookings, waitlist, undo (Bharat) and the schedule, JSON
+  # adapters, attendance and the notification adapter (DineshReddy). Also answers ATTENDANCE_URI above
   scheduling:
     build:
       context: microservices
