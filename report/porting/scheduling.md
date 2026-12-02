@@ -41,7 +41,8 @@ flowchart LR
 
 Book class is give a place or join the waitlist, then (for a premium class) charge the surcharge. Cancel
 booking is cancel, then (if late) charge the fee, then promote from the waitlist. Undo is the Command pattern
-over book/cancel: it replays `restore` or `leave waitlist` + the inverse fee, so it adds no new operation here.
+over book/cancel: it replays `restore` or `leave waitlist` (and hands a Trial booking back to Membership), so it
+adds no new operation here. Fees are not refunded: Billing takes charges, not credits.
 Record attendance (UC8) is mark attended or mark no-show, the second followed by the no-show fee.
 
 ## Step 2: condense (rules 3 to 5)
@@ -130,17 +131,29 @@ flowchart LR
     gateway -->|"/classes/**"| S1
     gateway -->|"/classes/{id}/bookings, /bookings/**, /members/{id}/bookings/undo"| S2
     gateway -->|"/bookings/{id}/attended, /bookings/{id}/no-show"| S6
-    S2 & S3 -->|"GET /memberships?memberId=, /memberships/{id}/access?at=, POST /memberships/{id}/bookings, DELETE .../bookings"| C4
+    S2 & S3 -->|"GET /memberships?memberId=, /memberships/{id}/access?at=, POST /memberships/{id}/bookings, POST .../bookings/undo"| C4
     S5 & S6 -->|"POST /charges"| B3
 ```
 
 Each arrow between services is a data flow in the condensed DFD between two operations that ended up in
 different services; every one of them is built.
 
+With no transaction across services, booking a place is a small saga: S2 first records the Trial booking with
+Membership (which can be taken back), then charges the premium surcharge last (which can't, as Billing takes no
+credits). If the charge fails, the Trial booking is handed back and the member gets a 503 with nothing kept. A
+member promoted from the waitlist whose charge fails keeps their turn, rather than losing the place. Any call to
+a service that is down answers 503.
+
 ## Diary
 
 | Date | What | Who |
 | --- | --- | --- |
 | 30 Nov | Agreed the split: Bharat takes booking rules, waitlist, undo and the Membership/Billing calls (S2–S5); DineshReddy takes the schedule, module setup, JSON adapters, Compose, CI and the E2E tests (S1) | Bharat, DineshReddy |
+| 1 Dec | Booking domain and ports (`Booking`, `Waitlist`, `NoShows`; `Memberships`, `Billing` and the repositories), PR #198 | Bharat |
+| 1 Dec | `BookingService`: the booking rules, waitlist promotion, late-cancellation fee, premium surcharge and the saga above (S2–S5), PR #200 | Bharat |
+| 1 Dec | Undo with the Command pattern (`BookClassCommand`, `CancelBookingCommand`, `BookingCommandService`), PR #202 | Bharat |
+| 1 Dec | HTTP clients `HttpMemberships` and `HttpBilling` for the calls in step 4, PR #203 | Bharat |
+| 2 Dec | Booking endpoints with the Part 1 URLs (book, cancel, undo) and the `ErrorHandler`, PR #204 | Bharat |
 | 2 Dec | Merged `feat/scheduling` with `main`'s `member`/`billing` work, rebuilt the module scaffold (`SchedulingApplication`, `application.properties`) that had been dropped, added the JSON adapters for `BookingRepository`/`GymClassRepository`, the `/classes` endpoints (S1), and the notification adapter `BookingService` already depended on | DineshReddy |
 | 2 Dec | Moved attendance (S6) here from Member, since the booking, the class and the Billing call it needs are already here; agreed with Bharat on keeping the Part 1 URLs (`/bookings/{id}/attended`, `/no-show`) unchanged, only which service answers them | DineshReddy, Bharat |
+| 2 Dec | Ran the whole system with `docker compose up --build` and every booking path through the gateway. Found that the gateway still sends `/memberships` and billing to the monolith, so a member who signs up there can't book until `MEMBERSHIP_URI` and `BILLING_URI` move to the services | Bharat |
