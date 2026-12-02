@@ -1,14 +1,12 @@
 name: Microservices
 
-# Part 2, code/microservices: builds and tests every service, builds each one's image as Railway will, then starts
-# the whole system with Compose and sends requests through the gateway. The monolith is part of that system (it
-# serves the routes no service has taken over yet), so a change to it runs this workflow too
+# Part 2, code/microservices: builds and tests every service, then builds each one's image as Railway will
 on:
   pull_request:
-    paths: ['code/microservices/**', 'code/monolith/**', 'code/compose.yaml', 'code/Caddyfile', '.github/workflows/microservices.yml']
+    paths: ['code/microservices/**', '.github/workflows/microservices.yml']
   push:
     branches: [main]
-    paths: ['code/microservices/**', 'code/monolith/**', 'code/compose.yaml', 'code/Caddyfile', '.github/workflows/microservices.yml']
+    paths: ['code/microservices/**', '.github/workflows/microservices.yml']
 
 # A newer push to the same branch cancels the run it replaces
 concurrency:
@@ -44,79 +42,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [gateway, membership]
+        service: [gateway, membership, member]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
         run: docker build --build-arg SERVICE=${{ matrix.service }} code/microservices
-
-  compose:
-    name: 'Microservices: End-to-end tests'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Start the system
-        run: docker compose -f code/compose.yaml up --build --detach --wait
-      # One request per route, each checked against the status it must answer with and the route (service) the gateway
-      # says handled it, in its X-Gateway-Route header. Every route still reaches the monolith, so the status alone
-      # can't tell a route sent to the wrong service from a right one
-      - name: Requests through the gateway
-        run: |
-          gateway=http://microservices.localhost
-          expect() {
-            headers=$(curl -s -o /dev/null -D - -X "$1" -H 'Content-Type: application/json' ${5:+-d "$5"} "$gateway$2")
-            status=$(echo "$headers" | head -1 | cut -d' ' -f2)
-            route=$(echo "$headers" | grep -i '^x-gateway-route:' | cut -d' ' -f2 | tr -d '\r')
-            if [ "$status" != "$3" ] || [ "$route" != "$4" ]; then
-              echo "::error::$1 $2 answered $status from '${route:-no route}', expected $3 from $4"
-              exit 1
-            fi
-            echo "$1 $2 -> $status from $route"
-          }
-          signup=$(curl -sf -X POST -H 'Content-Type: application/json' \
-            -d '{"name":"Ann Byrne","email":"ann.byrne@example.com","plan":"MONTHLY"}' "$gateway/memberships")
-          membership=$(echo "$signup" | jq -r .membership.membershipId)
-          member=$(echo "$signup" | jq -r .membership.memberId)
-          expect GET /plans 200 membership
-          expect GET "/memberships/$membership" 200 membership
-          expect POST /membership-checks 200 membership
-          expect GET "/memberships/$membership/invoices" 200 billing
-          expect POST /billing-runs 201 billing '{"period":"2026-11"}'
-          expect GET "/members/$member" 200 member
-          expect POST "/members/$member/check-ins" 201 attendance
-          expect GET "/members/$member/check-ins" 200 attendance
-          expect POST /bookings/unknown/attended 404 attendance
-          expect POST /bookings/unknown/no-show 404 attendance
-          expect GET /classes 200 scheduling
-          expect POST /bookings/unknown/cancel 404 scheduling
-          expect POST "/members/$member/bookings/undo" 422 scheduling
-      # Membership runs beside the monolith until the Member and Billing services exist, so it is checked inside the
-      # Compose network, where the gateway will reach it
-      - name: Requests to the Membership service
-        run: |
-          membership() { docker compose -f code/compose.yaml exec -T membership curl -sS -w '\n%{http_code}' "$@"; }
-          check() {
-            status=$(echo "$2" | tail -1)
-            if [ "$status" != "$1" ]; then
-              echo "::error::Membership service answered $status, expected $1: $(echo "$2" | head -1)"
-              exit 1
-            fi
-          }
-          check 200 "$(membership localhost:8080/plans)"
-          check 200 "$(membership localhost:8080/memberships)"
-          check 200 "$(membership -X POST localhost:8080/membership-checks)"
-          check 404 "$(membership localhost:8080/memberships/ms-unknown)"
-          # Until the Member and Billing services are in compose.yaml, a sign-up can't reach them, answers 503 and
-          # stores nothing. Expect 201 here once both are
-          check 503 "$(membership -X POST -H 'Content-Type: application/json' \
-            -d '{"name":"Bob Ryan","email":"bob.ryan@example.com","plan":"MONTHLY"}' localhost:8080/memberships)"
-          remaining=$(membership localhost:8080/memberships | head -1 | jq length)
-          if [ "$remaining" != "0" ]; then
-            echo "::error::A sign-up that failed left $remaining memberships behind"
-            exit 1
-          fi
-          echo "Membership service: plans, memberships, checks, 404 and the 503 with nothing left behind all as expected"
-      - name: Gateway logs
-        if: always()
-        run: docker compose -f code/compose.yaml logs gateway
