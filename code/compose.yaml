@@ -39,7 +39,6 @@ services:
     environment:
       PORT: "8080"
       MEMBERSHIP_URI: http://membership:8080
-      SCHEDULING_URI: http://scheduling:8080
     volumes:
       - member-data:/data
     healthcheck: *healthcheck
