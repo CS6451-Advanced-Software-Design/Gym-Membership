@@ -94,9 +94,9 @@ Each version has its own workflow, which runs only when its folder changes:
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
 | [Monolith](../../.github/workflows/monolith.yml) | `code/monolith/**` | Monolith: Unit tests, Integration tests, End-to-end tests, Metrics (coverage, PMD, CK, SonarQube), Docker build |
-| [Microservices](../../.github/workflows/microservices.yml) | `code/microservices/**` | Microservices: Tests, Docker build (one per service) |
+| [Microservices](../../.github/workflows/microservices.yml) | `code/microservices/**` | Microservices: Tests, Metrics (coverage, PMD, CK, SonarQube), Docker build (one per service) |
 
-**Metrics (DineshReddy, confirmed with Chirag):** the Microservices workflow has no equivalent to the Monolith workflow's `metrics` job yet, so no microservice gets coverage, CK, PMD or SonarQube checked. Adding that job (looping over whichever service modules exist) is in progress, mirroring [the monolith's `metrics` job](../../.github/workflows/monolith.yml).
+**Metrics (DineshReddy, confirmed with Chirag):** the Microservices workflow's `metrics` job mirrors [the monolith's](../../.github/workflows/monolith.yml), one service at a time, then a single SonarQube Cloud scan across the whole reactor under its own project, `CS6451-Advanced-Software-Design_Gym-Membership-microservices`, so it never overwrites the monolith's own SonarQube project or its §9 report. There's no coverage or PMD gate yet (the monolith's were calibrated over months of its own tests; these five modules are too new for either threshold to mean anything) - the job only reports, same as the monolith did before §9.
 
 Railway deploys both from [.railway/railway.ts](../../.railway/railway.ts): the monolith as `gym-membership`, and the gateway as `gateway` at https://gym-microservices.up.railway.app, which reaches the monolith over Railway's private network. When your service is ready, add it there as well (its `SERVICE`, its watch patterns, a volume) and point the gateway's `*_URI` at it, then add it to the Docker build matrix in the Microservices workflow. [Deploy check](../../.github/workflows/deploy-check.yml) confirms each deploy went live.
 
