@@ -1,4 +1,4 @@
 /**
- * Driven adapters that store memberships in a JSON file, copied from the Part 1 monolith.
+ * Stores memberships in a JSON file, as in Part 1.
  */
 package gym.membership.adapter.persistence;

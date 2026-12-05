@@ -15,20 +15,8 @@ import tools.jackson.databind.JavaType;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Driven adapter that keeps one type of object in a single JSON file, as a list.
- * The file is read on first use and rewritten on every change.
- *
- * <p>Each feature extends this for its own repository:
- *
- * <pre>{@code
- * @Repository
- * public class JsonFileMembershipRepository extends JsonFileRepository<Membership, String> implements MembershipRepository {
- *
- *     public JsonFileMembershipRepository(PersistenceProperties properties, JsonMapper mapper) {
- *         super(properties.directory().resolve("memberships.json"), Membership.class, Membership::membershipId, mapper);
- *     }
- * }
- * }</pre>
+ * Keeps one type of object as a list in a JSON file. The file is read on first use and rewritten on every
+ * change.
  */
 public class JsonFileRepository<T, ID> implements Repository<T, ID> {
 
@@ -92,8 +80,7 @@ public class JsonFileRepository<T, ID> implements Repository<T, ID> {
     }
 
     /**
-     * Writes to a temporary file first and then moves it into place,
-     * so a crash mid-write never leaves a half-written file behind.
+     * Writes a temporary file and then moves it into place, so a crash never leaves a half-written file.
      */
     private void write() {
         try {
