@@ -10,8 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
- * Turns domain exceptions into RFC 9457 problem responses, as the monolith did, plus one it never needed:
- * 503 when a service Membership depends on is down.
+ * Turns exceptions into error responses: 404 not found, 422 rule broken, 503 another service is down.
  */
 @RestControllerAdvice
 public class ErrorHandler extends ResponseEntityExceptionHandler {

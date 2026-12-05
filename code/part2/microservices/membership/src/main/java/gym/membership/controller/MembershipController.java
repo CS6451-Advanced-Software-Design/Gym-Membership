@@ -26,8 +26,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The Part 1 Memberships API, path for path and field for field, so the gateway can send /plans,
- * /memberships/** and /membership-checks here and no client notices.
+ * The same Memberships API as Part 1, so clients see no difference when the gateway sends /plans,
+ * /memberships/** and /membership-checks here.
  *
  * <p>A membership is always in one of five states: TRIAL (7 days, 2 class bookings; Annual plans skip it),
  * ACTIVE, FROZEN (1 to 3 months, once in 12), LAPSED (no booking or check-in until the arrears are paid,
