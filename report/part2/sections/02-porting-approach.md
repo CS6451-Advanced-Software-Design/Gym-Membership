@@ -1,28 +1,30 @@
 # Porting Approach: Chen et al. (2017) {#porting-approach}
 
 <!--
-Owner: Dhruv. 4 marks. Maximum 5 pages (build.sh fails the build if it's longer), aim for 4 to 5.
+Shared: Chirag §2.1, Dhruv §2.2 and §2.3, Bharat §2.4. 4 marks. Maximum 5 pages in all (build.sh fails the build if
+it's longer), aim for about 4.
 Briefing: the approach we used to port the monolith to microservices, with a section on the key properties of
 microservices, illustrated with examples from our Part 1 monolith.
 Evidence: report/part2/porting/ (the DFDs, merge logs and candidates for each part) and the slides in the appendix.
-Write it in your own words.
+Each owner writes their part in their own words, and the parts should read as one section.
 -->
 
 ## Key Properties of Microservices {#msa-properties}
 
 <!--
-About half a page. The properties we designed for, e.g. one business capability per service, each service owns its
-data, independent deployment, communication over the network, and a failure in one service not taking down the
-rest. Cite your sources in §10.
+Owner: Chirag. About half a page. The properties we designed for, e.g. one business capability per service, each
+service owns its data, independent deployment, communication over the network, and a failure in one service not
+taking down the rest. Cite your sources in §10.
 -->
 
-*To be written by Dhruv.*
+*To be written by Chirag.*
 
 ## Chen's Dataflow-Driven Approach {#chen-approach}
 
 <!--
-About half a page. The steps of the method in your own words, as in the guest lecture: from the business logic to a
-purified data flow diagram, condensing it with the merge rules, and identifying the candidate services.
+Owner: Dhruv. About half a page. The steps of the method in your own words, as in the guest lecture: from the
+business logic to a purified data flow diagram, condensing it with the merge rules, and identifying the candidate
+services.
 -->
 
 *To be written by Dhruv.*
@@ -30,9 +32,21 @@ purified data flow diagram, condensing it with the merge rules, and identifying 
 ## Applying It to Our Monolith {#applying-chen}
 
 <!--
-Three to four pages. Show it on our own system: one purified DFD for the whole system, the merges, the candidate
-services, and how they became our five services. Use sign-up (UC1) as the worked example, and say honestly where
-we had to make choices the rules don't decide.
+Owner: Dhruv. About 2 pages. Show the method on our own system, up to the candidate services: one purified DFD for
+the whole system, the merges, and the candidates that come out. Use sign-up (UC1) as the worked example.
+Evidence: report/part2/porting/membership.md, member.md, billing.md and scheduling.md.
 -->
 
 *To be written by Dhruv.*
+
+## From Candidates to Our Five Services {#candidates-to-services}
+
+<!--
+Owner: Bharat. About 1 page. Pick up where §2.3 ends: how the candidate services were grouped into our services
+(member, membership, scheduling, billing, plus the gateway), and the choices the rules don't decide, e.g. keeping
+notifications as an adapter instead of a tiny service, and moving attendance. Say honestly where who-owns-what
+affected the grouping.
+Evidence: the regrouping tables in report/part2/porting/, and code/part2/microservices/README.md.
+-->
+
+*To be written by Bharat.*

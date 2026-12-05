@@ -10,7 +10,7 @@ The report follows the order in the Part 2 briefing. Part 1 already explains the
 | --- | --- | --- | --- | --- |
 | — | Cover and contents | — | — | Chirag (the PDF build makes them) |
 | 1 | [The monolith (Part 1)](sections/01-monolith.md) | 1 | **max 2** (aim 1.5) | Bharat |
-| 2 | [Porting approach: Chen et al. (2017)](sections/02-porting-approach.md) | 4 | **max 5** (aim 4–5) | Dhruv |
+| 2 | [Porting approach: Chen et al. (2017)](sections/02-porting-approach.md) | 4 | **max 5** (aim 4) | Chirag §2.1, Dhruv §2.2–2.3, Bharat §2.4 |
 | 3 | [Microservices architecture diagram](sections/03-architecture.md) | 2 | 1 | Bharat |
 | 4 | [Implementation excerpts](sections/04-implementation.md) | 3 | 3 | DineshReddy |
 | 5 | [Quality evaluation with metrics](sections/05-quality-evaluation.md) | 3 | 2.5 | Chirag |
@@ -23,12 +23,14 @@ The report follows the order in the Part 2 briefing. Part 1 already explains the
 
 ### Each person's share
 
-| Who | Sections | Marks | Pages to write |
-| --- | --- | --- | --- |
-| Chirag | §5, plus the PDF build | 3 | about 2.5 |
-| Bharat | §1, §3, plus the slides appendix | 3 | about 2.5 |
-| DineshReddy | §4, §6, §10 | 5 | about 5 |
-| Dhruv | §2 | 4 | about 4.5 |
+| Who | Sections | Pages to write |
+| --- | --- | --- |
+| Chirag | §2.1 (½), §5 (2.5), plus the PDF build | about 3 |
+| Bharat | §1 (1.5), §2.4 (1), §3 (1), plus the slides appendix | about 3.5 |
+| DineshReddy | §4 (3), §6 (1.5), §10 | about 5 |
+| Dhruv | §2.2 (½), §2.3 (2) | about 2.5 |
+
+§2 is worth 4 marks and is shared, so its parts must read as one section: Dhruv's §2.3 ends at the candidate services, and Bharat's §2.4 picks up from there.
 
 Everyone also writes their own paragraph in §7, their own part of §8, and logs their own prompts for §9.
 
