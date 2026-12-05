@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A member's membership of one plan, and the context of the State pattern: every operation is handed to
- * the {@link MembershipState} for its {@code status}, which decides what is allowed and what the next state
- * is (the state chart in report/analysis). A membership never changes. Each operation returns the new one.
+ * A member's membership of one plan. It is the context of the State pattern: each method asks the
+ * {@link MembershipState} for its {@code status} what is allowed and what comes next. A membership is never
+ * changed; each method returns a new one.
  *
  * @param membershipId the membership id
  * @param memberId the member who holds it
@@ -17,8 +17,8 @@ import java.util.Objects;
  * @param startDate when it started
  * @param status where it is in the state chart
  * @param endDate when it ends, or {@code null} if it rolls on month by month. A freeze moves it (BR-M3)
- * @param failedPayments payments declined in a row (BR-M4). Boxed so a membership stored before it existed loads as 0
- * @param trialBookingsUsed classes booked during the Trial (BR-M2), also boxed
+ * @param failedPayments payments declined in a row (BR-M4). A missing value loads as 0
+ * @param trialBookingsUsed classes booked during the Trial (BR-M2). A missing value loads as 0
  * @param lapsedSince when it became Lapsed, or {@code null} (BR-M6)
  * @param freezes every freeze so far, oldest first
  */
@@ -143,7 +143,7 @@ public record Membership(
     }
 
     /**
-     * UC13: whatever the Clock should do to this membership today, e.g. end a trial or a freeze that is over.
+     * UC13: today's daily check, e.g. ends a trial or a freeze that is over.
      */
     public Membership checkOn(LocalDate today) {
         return state().checkOn(this, today);

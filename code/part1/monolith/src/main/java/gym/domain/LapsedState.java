@@ -36,7 +36,7 @@ public class LapsedState extends MembershipState {
     }
 
     /**
-     * A membership stored as Lapsed without a date counts from today.
+     * With no lapsed date stored, it counts as 0 days.
      */
     private static long daysLapsed(Membership membership, LocalDate today) {
         return membership.lapsedSince() == null ? 0 : ChronoUnit.DAYS.between(membership.lapsedSince(), today);

@@ -9,7 +9,7 @@ import java.util.Locale;
  * opposite: allowed here, and refused only by {@link CancelledState}. So no code needs an {@code if} on
  * the status.
  *
- * <p>States hold no data, so {@link MembershipStateFactory} shares one object of each.
+ * <p>The states keep no fields, so one instance of each is shared, created by {@link MembershipStateFactory}.
  */
 public abstract class MembershipState {
 
@@ -54,7 +54,7 @@ public abstract class MembershipState {
     }
 
     /**
-     * Payments taken while a membership isn't billed change nothing.
+     * By default a payment doesn't change the membership.
      */
     public Membership recordPayment(Membership membership, boolean paid, LocalDate today) {
         return membership;
@@ -76,7 +76,7 @@ public abstract class MembershipState {
     }
 
     /**
-     * Nothing is due by default.
+     * By default the daily check changes nothing.
      */
     public Membership checkOn(Membership membership, LocalDate today) {
         return membership;
