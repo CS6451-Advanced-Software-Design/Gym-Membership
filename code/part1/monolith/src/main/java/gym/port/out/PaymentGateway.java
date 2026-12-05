@@ -3,8 +3,7 @@ package gym.port.out;
 import gym.domain.Money;
 
 /**
- * Driven port to the external system that takes card payments (the Payment Gateway actor).
- * Used for the first charge at sign-up, the monthly billing run and final bills.
+ * Port to the card payment system (the Payment Gateway actor), used for every charge.
  */
 public interface PaymentGateway {
 
