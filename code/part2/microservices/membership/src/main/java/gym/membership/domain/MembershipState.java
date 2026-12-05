@@ -35,7 +35,7 @@ public abstract class MembershipState {
     }
 
     /**
-     * Only a Trial counts its bookings, so the other states have nothing to hand back.
+     * Only a Trial counts bookings, so other states have nothing to undo.
      */
     public Membership undoBooking(Membership membership) {
         return membership;
@@ -54,7 +54,7 @@ public abstract class MembershipState {
     }
 
     /**
-     * Payments taken while a membership isn't billed change nothing.
+     * By default a payment doesn't change the membership.
      */
     public Membership recordPayment(Membership membership, boolean paid, LocalDate today) {
         return membership;
@@ -76,7 +76,7 @@ public abstract class MembershipState {
     }
 
     /**
-     * Nothing is due by default.
+     * By default the daily check changes nothing.
      */
     public Membership checkOn(Membership membership, LocalDate today) {
         return membership;
