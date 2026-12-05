@@ -19,13 +19,13 @@ export default defineRailway(() => {
   // The JSON files the monolith stores its data in. A volume keeps them across redeploys and restarts
   const data = volume("gym-data", { sizeMB: 500, region: "iad" });
 
-  // Part 1: the monolith, built from code/monolith/Dockerfile
+  // Part 1: the monolith, built from code/part1/monolith/Dockerfile
   const monolith = service("gym-membership", {
-    source: github(repo, { branch: "main", rootDirectory: "/code/monolith", checkSuites: true }),
+    source: github(repo, { branch: "main", rootDirectory: "/code/part1/monolith", checkSuites: true }),
     build: {
       builder: "DOCKERFILE",
       dockerfilePath: "Dockerfile",
-      watchPatterns: ["/code/monolith/src/main/**", "/code/monolith/pom.xml", "/code/monolith/Dockerfile"],
+      watchPatterns: ["/code/part1/monolith/src/main/**", "/code/part1/monolith/pom.xml", "/code/part1/monolith/Dockerfile"],
     },
     healthcheck: "/actuator/health",
     healthcheckTimeout: 120,
@@ -35,16 +35,16 @@ export default defineRailway(() => {
     env: { LOGGING_STRUCTURED_FORMAT_CONSOLE: "logstash", JAVA_TOOL_OPTIONS: jvm },
   });
 
-  // Part 2: the API gateway, built from code/microservices/Dockerfile with SERVICE as the module (Railway passes a
+  // Part 2: the API gateway, built from code/part2/microservices/Dockerfile with SERVICE as the module (Railway passes a
   // service's variables to the Dockerfile's ARGs). Like Compose, it sends every route to the monolith over Railway's
   // private network until that route's service is deployed; then that *_URI points at the service instead
   const internal = "http://${{gym-membership.RAILWAY_PRIVATE_DOMAIN}}:8080";
   const gateway = service("gateway", {
-    source: github(repo, { branch: "main", rootDirectory: "/code/microservices", checkSuites: true }),
+    source: github(repo, { branch: "main", rootDirectory: "/code/part2/microservices", checkSuites: true }),
     build: {
       builder: "DOCKERFILE",
       dockerfilePath: "Dockerfile",
-      watchPatterns: ["/code/microservices/pom.xml", "/code/microservices/Dockerfile", "/code/microservices/gateway/**"],
+      watchPatterns: ["/code/part2/microservices/pom.xml", "/code/part2/microservices/Dockerfile", "/code/part2/microservices/gateway/**"],
     },
     healthcheck: "/actuator/health",
     healthcheckTimeout: 120,

@@ -1,13 +1,13 @@
 name: Microservices
 
-# Part 2, code/microservices: builds and tests every service, records metrics, then builds each one's image
+# Part 2, code/part2/microservices: builds and tests every service, records metrics, then builds each one's image
 # as Railway will
 on:
   pull_request:
-    paths: ['code/microservices/**', '.github/workflows/microservices.yml']
+    paths: ['code/part2/microservices/**', '.github/workflows/microservices.yml']
   push:
     branches: [main]
-    paths: ['code/microservices/**', '.github/workflows/microservices.yml']
+    paths: ['code/part2/microservices/**', '.github/workflows/microservices.yml']
 
 # A newer push to the same branch cancels the run it replaces
 concurrency:
@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: code/microservices
+        working-directory: code/part2/microservices
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -45,10 +45,10 @@ jobs:
         with:
           name: analysis
           path: |
-            code/microservices/*/target/classes/
-            code/microservices/*/target/pmd.xml
-            code/microservices/*/target/reports/pmd.html
-            code/microservices/*/target/site/jacoco/
+            code/part2/microservices/*/target/classes/
+            code/part2/microservices/*/target/pmd.xml
+            code/part2/microservices/*/target/reports/pmd.html
+            code/part2/microservices/*/target/site/jacoco/
 
   # Mirrors the monolith's own `metrics` job (monolith.yml), one service at a time: coverage, PMD and CK per
   # module, then a single SonarQube Cloud scan across the whole reactor, under its own project so it doesn't
@@ -64,7 +64,7 @@ jobs:
       pull-requests: write
     defaults:
       run:
-        working-directory: code/microservices
+        working-directory: code/part2/microservices
     steps:
       # Full history, not the default shallow clone, so SonarQube Cloud can blame lines to commits
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: analysis
-          path: code/microservices
+          path: code/part2/microservices
 
       # CK class metrics (CBO, WMC, RFC, LOC), one module at a time, same tool and log4j config as the monolith
       - name: CK
@@ -171,10 +171,10 @@ jobs:
         with:
           name: microservices-metrics
           path: |
-            code/microservices/*/target/site/jacoco/
-            code/microservices/*/target/pmd.xml
-            code/microservices/*/target/reports/pmd.html
-            code/microservices/target/ck/
+            code/part2/microservices/*/target/site/jacoco/
+            code/part2/microservices/*/target/pmd.xml
+            code/part2/microservices/*/target/reports/pmd.html
+            code/part2/microservices/target/ck/
 
   # One image per service, built the way Railway builds it, so a broken Dockerfile or module fails here
   docker:
@@ -188,4 +188,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
-        run: docker build --build-arg SERVICE=${{ matrix.service }} code/microservices
+        run: docker build --build-arg SERVICE=${{ matrix.service }} code/part2/microservices

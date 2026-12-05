@@ -16,10 +16,10 @@ node_modules/
 !**/src/**/build/
 
 # JSON files the running app writes
-code/monolith/data/
+code/part1/monolith/data/
 # and each microservice, when run on its own without Docker
-code/microservices/*/data/
-# Where the monolith kept them before it moved into code/monolith; old checkouts still have it
+code/part2/microservices/*/data/
+# Where the monolith kept them before it moved into code/part1/monolith; old checkouts still have it
 code/data/
 
 # The Railway SDK that .railway/railway.ts is checked against

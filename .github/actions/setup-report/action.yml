@@ -1,5 +1,5 @@
 name: Set up the report build
-description: Installs the pandoc and Typst versions that report/pdf/build.sh is written against
+description: Installs the pandoc and Typst versions that report/part1/pdf/build.sh is written against
 
 inputs:
   pandoc:

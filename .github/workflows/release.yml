@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: code/monolith
+        working-directory: code/part1/monolith
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -29,10 +29,10 @@ jobs:
       # The tag must match the version in both pom.xml files, so the jars' names and the release agree
       - name: Check the version
         run: |
-          for folder in . ../microservices; do
+          for folder in . ../../part2/microservices; do
             version=$(cd "$folder" && ./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
             if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-              echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in code/${folder#../}/pom.xml"
+              echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in $folder/pom.xml (from code/part1/monolith)"
               exit 1
             fi
           done
@@ -40,7 +40,7 @@ jobs:
       # Every kind of test runs again, for both versions, so a release is never cut from a commit that fails them
       - run: ./mvnw -B verify
       - name: Microservices
-        working-directory: code/microservices
+        working-directory: code/part2/microservices
         run: ./mvnw -B verify
 
       - uses: ./.github/actions/setup-report
@@ -49,8 +49,8 @@ jobs:
       - name: Build the report
         working-directory: .
         run: |
-          report/pdf/build.sh
-          cp report/pdf/out/report.pdf "report-$GITHUB_REF_NAME.pdf"
+          report/part1/pdf/build.sh
+          cp report/part1/pdf/out/report.pdf "report-$GITHUB_REF_NAME.pdf"
 
       - name: Publish
         env:
@@ -59,5 +59,5 @@ jobs:
           if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
           fi
-          gh release upload "$GITHUB_REF_NAME" "target/gym-membership-${GITHUB_REF_NAME#v}.jar" ../postman/specs/openapi.yaml \
-            ../microservices/*/target/*-"${GITHUB_REF_NAME#v}".jar "../../report-$GITHUB_REF_NAME.pdf" --clobber
+          gh release upload "$GITHUB_REF_NAME" "target/gym-membership-${GITHUB_REF_NAME#v}.jar" ../../postman/specs/openapi.yaml \
+            ../../part2/microservices/*/target/*-"${GITHUB_REF_NAME#v}".jar "../../../report-$GITHUB_REF_NAME.pdf" --clobber
