@@ -29,6 +29,11 @@ services.
 
 *To be written by Dhruv.*
 
+<!--
+Dhruv's sketch: once it is drawn and saved in report/part2/sketches/, fix the date and remove these comment marks.
+![Chen's method in three steps, as I worked it out](../sketches/YYYY-MM-DD-chen-steps-dhruv.jpg){width=70%}
+-->
+
 ## Applying It to Our Monolith {#applying-chen}
 
 <!--
@@ -38,6 +43,13 @@ Evidence: report/part2/porting/membership.md, member.md, billing.md and scheduli
 -->
 
 *To be written by Dhruv.*
+
+<!--
+Dhruv's sketches: once they are drawn and saved in report/part2/sketches/, fix the dates and remove these comment marks.
+![Sign-up split into operations and the data each one makes (purified DFD)](../sketches/YYYY-MM-DD-signup-dfd-dhruv.jpg){width=70%}
+
+![Merging operations with the same output, then the candidate services](../sketches/YYYY-MM-DD-candidates-dhruv.jpg){width=70%}
+-->
 
 ## From Candidates to Our Five Services {#candidates-to-services}
 
