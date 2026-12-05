@@ -15,7 +15,7 @@ x-healthcheck: &healthcheck
 services:
   gateway:
     build:
-      context: microservices
+      context: part2/microservices
       args:
         SERVICE: gateway
     environment:
@@ -33,7 +33,7 @@ services:
   # attended/no-show (folded in from Attendance). Calls Scheduling to update the booking itself
   member:
     build:
-      context: microservices
+      context: part2/microservices
       args:
         SERVICE: member
     environment:
@@ -48,7 +48,7 @@ services:
   # Empty for now - the base (domain, repositories, BookingService) and the JSON adapters follow
   scheduling:
     build:
-      context: microservices
+      context: part2/microservices
       args:
         SERVICE: scheduling
     environment:
@@ -63,7 +63,7 @@ services:
   # Billing service (Chirag) for every charge. Until those two are in this file, sign-ups answer 503 with nothing stored
   membership:
     build:
-      context: microservices
+      context: part2/microservices
       args:
         SERVICE: membership
     environment:
@@ -79,7 +79,7 @@ services:
   # exists too, then Membership, Member and Billing switch over together
   billing:
     build:
-      context: microservices
+      context: part2/microservices
       args:
         SERVICE: billing
     environment:
@@ -92,7 +92,7 @@ services:
 
   # The Part 1 monolith from monolith/, unchanged. It serves every route no service has taken over yet
   monolith:
-    build: monolith
+    build: part1/monolith
     volumes:
       - monolith-data:/data
     healthcheck: *healthcheck

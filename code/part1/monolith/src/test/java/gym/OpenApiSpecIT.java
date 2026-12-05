@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class OpenApiSpecIT {
 
-    private static final Path SPEC = Path.of("../postman/specs/openapi.yaml");
+    private static final Path SPEC = Path.of("../../postman/specs/openapi.yaml");
 
     @Autowired
     private MockMvc mvc;
