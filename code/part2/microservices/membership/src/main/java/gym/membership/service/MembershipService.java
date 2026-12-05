@@ -30,10 +30,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * The Part 1 Membership feature as a service: signs members up and moves their memberships through the state
- * chart. The rules of each state are in the domain (State pattern), and the plans come from {@link PlanFactory},
- * exactly as before. What changed is the edges: the member is registered by the Member service and the money is
- * handled by the Billing service, both through ports, so the steps below read as they did in the monolith.
+ * The Membership use cases: sign-up, freeze, cancel, paying arrears, and what other services ask about a
+ * membership. The rules of each state live in the domain (State pattern). Members are registered by the
+ * Member service and money is handled by the Billing service.
  */
 @Service
 public class MembershipService implements SignUpUseCase, ViewMembershipUseCase, FreezeMembershipUseCase,
@@ -63,7 +62,7 @@ public class MembershipService implements SignUpUseCase, ViewMembershipUseCase, 
         LocalDate today = LocalDate.now(clock);
         Plan plan = PlanFactory.create(type);
 
-        // Every check comes before anything is stored in any service, so a refused sign-up leaves no trace
+        // Check everything first, so a refused sign-up stores nothing in any service
         members.findIdByEmail(applicant.email()).ifPresent(this::checkHasNoMembership);
         plan.checkEligible(applicant);
         Optional<Membership> referrer = referrer(referralCode);
@@ -106,7 +105,7 @@ public class MembershipService implements SignUpUseCase, ViewMembershipUseCase, 
     }
 
     /**
-     * The state is checked first, so cancelling twice is refused before Billing is asked for a final bill.
+     * Checks the state first, so cancelling twice is refused before Billing makes a final bill.
      */
     @Override
     public Cancellation cancel(String membershipId) {
@@ -149,9 +148,9 @@ public class MembershipService implements SignUpUseCase, ViewMembershipUseCase, 
     }
 
     /**
-     * Billing can be down after the membership is stored. Nothing was charged then, so the membership is removed
-     * again (a compensating step, since two services can't share a transaction) and the applicant can retry.
-     * The member stays registered, which is harmless: registering the same email again keeps the same id.
+     * If Billing is down, nothing was charged, so the new membership is deleted again and the applicant can
+     * retry. Two services can't share a transaction, so this undo step does the job instead. The member stays
+     * registered, which is fine: signing up with the same email reuses the same member id.
      */
     private Invoice billFirstMonth(Membership membership, LocalDate today) {
         try {

@@ -16,9 +16,8 @@ import java.util.Locale;
 import org.springframework.stereotype.Service;
 
 /**
- * UC13: the Clock actor's daily sweep across every membership (ends trials and freezes that are over, lapses
- * unpaid memberships, cancels ones lapsed 60 days). The Part 1 code, with the invoices now read from Billing
- * over its port instead of from the shared invoice repository.
+ * UC13: checks every membership once a day. Ends trials and freezes that are over, lapses unpaid
+ * memberships and cancels ones lapsed for 60 days. Invoices come from the Billing service.
  */
 @Service
 public class MembershipDailyChecksService implements RunDailyChecksUseCase {
@@ -62,8 +61,8 @@ public class MembershipDailyChecksService implements RunDailyChecksUseCase {
     }
 
     /**
-     * BR-M4: brings the count of declined payments in a row up to date with the invoices Billing has issued,
-     * newest first. Counting from the invoices makes the daily checks safe to repeat.
+     * BR-M4: counts the unpaid invoices since the last paid one. Counting from the invoices means running
+     * the check twice changes nothing.
      */
     private Membership recordUnpaidInvoices(Membership membership, LocalDate today) {
         int unpaid = 0;
