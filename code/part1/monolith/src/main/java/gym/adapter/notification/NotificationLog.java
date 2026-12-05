@@ -7,7 +7,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Delivers notifications by writing them to the log, standing in for email or push messages in Part 1.
+ * Delivers notifications by logging them, in place of email or push messages.
  */
 @Component
 public class NotificationLog {

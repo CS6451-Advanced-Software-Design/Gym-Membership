@@ -10,9 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Driven adapter that stands in for a real card provider, as the spec allows a simulated payment system.
- * Every payment succeeds unless the member is listed under {@code gym.payment.declined-members},
- * so a demo or test can show the failed-payment rules (BR-M4) on purpose.
+ * A pretend card provider (the spec allows a simulated payment system). Every payment works, except for
+ * members listed in {@code gym.payment.declined-members}, so failed payments (BR-M4) can be shown.
  */
 @Component
 public class FakePaymentGateway implements PaymentGateway {
