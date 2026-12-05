@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * The Membership service: the plans on offer and every membership's lifecycle, the Part 1 Membership feature.
+ * The Membership service: the plans on offer and every membership's lifecycle.
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan
@@ -20,8 +20,7 @@ public class MembershipApplication {
     }
 
     /**
-     * Services read the time from this clock instead of calling now() directly,
-     * so tests can fix the date for trials, freezes and the daily checks.
+     * The services read the time from this clock, so tests can set the date.
      */
     @Bean
     public Clock clock() {
