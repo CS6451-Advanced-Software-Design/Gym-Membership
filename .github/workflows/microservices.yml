@@ -1,12 +1,12 @@
 name: Microservices
 
-# Part 2, code/microservices: builds and tests every service, then builds each one's image as Railway will
+# Part 2, code/part2/microservices: builds and tests every service, then builds each one's image as Railway will
 on:
   pull_request:
-    paths: ['code/microservices/**', '.github/workflows/microservices.yml']
+    paths: ['code/part2/microservices/**', '.github/workflows/microservices.yml']
   push:
     branches: [main]
-    paths: ['code/microservices/**', '.github/workflows/microservices.yml']
+    paths: ['code/part2/microservices/**', '.github/workflows/microservices.yml']
 
 # A newer push to the same branch cancels the run it replaces
 concurrency:
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: code/microservices
+        working-directory: code/part2/microservices
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -46,4 +46,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
-        run: docker build --build-arg SERVICE=${{ matrix.service }} code/microservices
+        run: docker build --build-arg SERVICE=${{ matrix.service }} code/part2/microservices
