@@ -6,8 +6,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * Factory pattern: turns a stored {@link PlanType} into the {@link Plan} that knows its rules, so no other
- * class picks a plan class itself. A new plan (QA1) is registered here and nowhere else.
+ * Factory pattern: makes the {@link Plan} for a {@link PlanType}. A new plan (QA1) is added only here.
  */
 public final class PlanFactory {
 

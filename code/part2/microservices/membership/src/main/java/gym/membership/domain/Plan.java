@@ -4,8 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * What a plan allows and how long it runs (BR-M1). Each plan type is a subclass, made by {@link PlanFactory},
- * so a new plan is a new subclass and one line in the factory, with no change to Membership (QA1).
+ * A plan's rules: its price, trial, end date and when members can come in (BR-M1). Each plan is a subclass
+ * made by {@link PlanFactory}, so adding a plan doesn't change Membership (QA1).
  */
 public abstract class Plan {
 
