@@ -84,7 +84,7 @@ public class HttpBilling implements Billing {
                 .body(Map.of("membershipId", membershipId))
                 .retrieve()
                 .body(INVOICES));
-        return paid == null ? List.of() : paid.stream().map(InvoiceJson::toInvoice).toList();
+        return toInvoices(paid);
     }
 
     @Override
@@ -93,7 +93,11 @@ public class HttpBilling implements Billing {
                 .uri("/memberships/{membershipId}/invoices", membershipId)
                 .retrieve()
                 .body(INVOICES));
-        return invoices == null ? List.of() : invoices.stream().map(InvoiceJson::toInvoice).toList();
+        return toInvoices(invoices);
+    }
+
+    private static List<Invoice> toInvoices(List<InvoiceJson> json) {
+        return json == null ? List.of() : json.stream().map(InvoiceJson::toInvoice).toList();
     }
 
     private <T> T post(String path, Map<String, String> body, Class<T> answer) {
