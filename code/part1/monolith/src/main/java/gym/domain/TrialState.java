@@ -66,11 +66,6 @@ public class TrialState extends MembershipState {
     }
 
     @Override
-    public Membership cancel(Membership membership) {
-        return membership.moveTo(MembershipStatus.CANCELLED);
-    }
-
-    @Override
     public Membership checkOn(Membership membership, LocalDate today) {
         return today.isBefore(membership.trialEndsOn()) ? membership : endTrial(membership, today);
     }

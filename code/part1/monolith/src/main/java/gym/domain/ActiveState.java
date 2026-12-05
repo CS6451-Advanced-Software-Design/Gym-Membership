@@ -64,12 +64,4 @@ public class ActiveState extends MembershipState {
     public Membership payArrears(Membership membership) {
         return membership.withFailedPayments(0);
     }
-
-    /**
-     * BR-M5's early-exit fee is added by Billing's final bill.
-     */
-    @Override
-    public Membership cancel(Membership membership) {
-        return membership.moveTo(MembershipStatus.CANCELLED);
-    }
 }
