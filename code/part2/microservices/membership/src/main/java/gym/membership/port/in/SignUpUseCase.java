@@ -6,9 +6,8 @@ import gym.membership.domain.Membership;
 import gym.membership.domain.PlanType;
 
 /**
- * UC1 Sign Up for Membership. In the purified DFD it is a chain of operations across three services:
- * check eligibility and open membership here, register member in the Member service, bill first month and
- * credit referral in Billing. This use case runs the chain.
+ * UC1 Sign Up for Membership. Checks eligibility and opens the membership here, registers the member in the
+ * Member service, and bills the first month and any referral credit in the Billing service.
  */
 public interface SignUpUseCase {
 

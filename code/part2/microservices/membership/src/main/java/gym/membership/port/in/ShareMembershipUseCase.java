@@ -5,14 +5,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * What the other services need from a membership. In the monolith Scheduling, Attendance and Billing read
- * and saved {@code Membership} objects themselves; now the memberships live here, so they ask.
+ * What the other services ask about a membership. Only this service stores memberships, so they ask here.
  */
 public interface ShareMembershipUseCase {
 
     /**
-     * Whether a membership lets its member in at a time, from its state and its plan together. This is the
-     * "access decision" data of the purified DFD, so the rules for it stay in one place.
+     * What a membership allows at a given time, from its state and its plan together.
      *
      * @param canCheckIn the state allows check-in, and so does the plan at that time (BR-M1)
      * @param canBook the state allows another booking, and the plan allows a class at that time (BR-B5)

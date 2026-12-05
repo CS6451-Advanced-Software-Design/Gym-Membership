@@ -1,4 +1,4 @@
 /**
- * Driving ports: the use cases the Membership service offers, called by its REST controller and the Clock.
+ * The use cases the Membership service offers, called by its REST controllers and the daily job.
  */
 package gym.membership.port.in;
