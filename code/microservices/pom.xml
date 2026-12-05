@@ -39,6 +39,12 @@
 		<sonar.projectKey>CS6451-Advanced-Software-Design_Gym-Membership-microservices</sonar.projectKey>
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
 		<sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<!-- Money, Calls, JsonFileRepository and ErrorHandler are intentionally near-identical in every module
+		     that has one: each service keeps its own copy of this small infrastructure code instead of depending
+		     on a shared library, so no service's build can break another's. Sonar's duplication gate doesn't know
+		     that's deliberate, so these are excluded from the duplication check specifically, not from analysis
+		     generally - everything else about them (bugs, coverage, PMD) is still checked -->
+		<sonar.cpd.exclusions>**/domain/Money.java,**/adapter/http/Calls.java,**/adapter/persistence/JsonFileRepository.java,**/controller/ErrorHandler.java</sonar.cpd.exclusions>
 	</properties>
 
 	<dependencyManagement>
