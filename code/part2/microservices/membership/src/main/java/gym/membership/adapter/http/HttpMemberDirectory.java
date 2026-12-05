@@ -9,15 +9,14 @@ import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 
 /**
- * Driven adapter: {@link MemberDirectory} over HTTP to the Member service's GET and POST /members. It replaces
- * the Part 1 JSON file adapter for members, so the use cases didn't change when the data moved out.
+ * Calls the Member service over HTTP: GET /members to find a member by email, POST /members to register one.
  */
 public class HttpMemberDirectory implements MemberDirectory {
 
     private static final String SERVICE = "Member";
 
     /**
-     * The Member service's JSON for a member. Only the id is read.
+     * Only the member id is read from the Member service's answer.
      */
     record MemberJson(String memberId) {
     }

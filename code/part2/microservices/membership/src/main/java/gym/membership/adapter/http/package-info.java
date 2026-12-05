@@ -1,4 +1,4 @@
 /**
- * Driven adapters that call the other services over HTTP: the network edges of the purified DFD.
+ * Adapters that call the Member and Billing services over HTTP.
  */
 package gym.membership.adapter.http;

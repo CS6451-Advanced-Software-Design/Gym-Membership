@@ -13,8 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 
 /**
- * Driven adapter: {@link Billing} over HTTP to the Billing service. The five calls Membership made into
- * Billing's use cases in the monolith become these requests, which the Billing service answers:
+ * Calls the Billing service over HTTP. These are the five requests Membership makes:
  *
  * <table>
  *   <caption>The contract with the Billing service</caption>
@@ -25,8 +24,6 @@ import org.springframework.web.client.RestClient;
  *   <tr><td>payArrears</td><td>POST /arrears-payments {membershipId}</td><td>the invoices paid, [] if declined, 422 if none owed</td></tr>
  *   <tr><td>invoicesFor</td><td>GET /memberships/{membershipId}/invoices</td><td>the invoices, newest first</td></tr>
  * </table>
- *
- * Invoices come back in the JSON the monolith already used for GET /memberships/{membershipId}/invoices.
  */
 public class HttpBilling implements Billing {
 
