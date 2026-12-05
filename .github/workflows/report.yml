@@ -1,8 +1,8 @@
 name: Report
 
-# Builds the report PDF from report/part1/sections on every change to the report, so each PR shows the real page count.
-# Fails if a section goes over the spec's page limit. On main, the PDF also replaces the one on the report-latest
-# release, which the README links to
+# Builds both report PDFs, Part 1 from report/part1/sections and Part 2 from report/part2/sections, on every change to
+# the report, so each PR shows the real page count. Fails if a section goes over its page limit. On main, each PDF also
+# replaces the one on its release: report-latest for Part 1, report-part2-latest for Part 2
 on:
   pull_request:
     paths: ['report/**', '.github/workflows/report.yml', '.github/actions/setup-report/**']
@@ -40,6 +40,19 @@ jobs:
           name: report
           path: report/part1/pdf/out/report.pdf
 
+      - name: Build Part 2
+        if: always()
+        run: |
+          set -o pipefail
+          report/part2/pdf/build.sh | tee summary-part2.md
+          { echo; echo '## Part 2'; echo; cat summary-part2.md; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: report-part2
+          path: report/part2/pdf/out/report.pdf
+
       # Moves the report-latest tag to this commit and replaces the PDF on its release, so the link never goes stale
       - name: Publish the final report
         if: github.event_name == 'push'
@@ -55,3 +68,19 @@ jobs:
               --title 'Final report' --notes "$notes"
           fi
           gh release upload report-latest report/part1/pdf/out/report.pdf --clobber
+
+      # The same for the Part 2 report, on its own release
+      - name: Publish the Part 2 report
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="The Part 2 report, built from $GITHUB_SHA."
+          if gh release view report-part2-latest > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/report-part2-latest" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            gh release edit report-part2-latest --notes "$notes"
+          else
+            gh release create report-part2-latest --target "$GITHUB_SHA" --latest=false \
+              --title 'Part 2 report' --notes "$notes"
+          fi
+          gh release upload report-part2-latest report/part2/pdf/out/report.pdf --clobber
