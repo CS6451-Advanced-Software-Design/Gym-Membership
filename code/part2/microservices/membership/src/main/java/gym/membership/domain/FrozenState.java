@@ -17,11 +17,6 @@ public class FrozenState extends MembershipState {
         return membership.moveTo(MembershipStatus.ACTIVE);
     }
 
-    @Override
-    public Membership cancel(Membership membership) {
-        return membership.moveTo(MembershipStatus.CANCELLED);
-    }
-
     /**
      * A membership frozen without a recorded freeze stays frozen until it is unfrozen by hand.
      */

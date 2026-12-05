@@ -21,11 +21,6 @@ public class LapsedState extends MembershipState {
     }
 
     @Override
-    public Membership cancel(Membership membership) {
-        return membership.moveTo(MembershipStatus.CANCELLED);
-    }
-
-    @Override
     public Membership expire(Membership membership, LocalDate today) {
         long days = daysLapsed(membership, today);
         if (days < DAYS_TO_CANCEL) {
