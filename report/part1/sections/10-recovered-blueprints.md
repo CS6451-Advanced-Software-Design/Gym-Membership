@@ -5,7 +5,7 @@ Owner: Chirag.
 Recovered from the code in Visual Paradigm (not hand-written PlantUML), with the choice of workbench justified. The
 design-time package diagram compared with the one in the Architecture section, with the differences explained.
 Component and deployment diagrams. A note under each saying what it shows.
-Evidence: report/blueprints/ (the Visual Paradigm project, the exported diagrams, and how they were built).
+Evidence: report/part1/blueprints/ (the Visual Paradigm project, the exported diagrams, and how they were built).
 -->
 
 ## Workbench
@@ -21,7 +21,7 @@ One hacky workaround we did was the feature was not available in the CE, so we t
 | Instant Reverse on `code/src/main/java` | Every `record` type silently dropped (19 of 85 types missing on 27 Oct) |
 | Instant Reverse on `code/target/classes` | All 127 types and 14 packages |
 | Package edges from the `import` lines | 19 edges (Instant Reverse skips imports) |
-| Drawn by an Open API plugin (GenAI #38) | The three diagrams, in `report/blueprints/gym-membership.vpp` |
+| Drawn by an Open API plugin (GenAI #38) | The three diagrams, in `report/part1/blueprints/gym-membership.vpp` |
 | Exported from Community Edition 18.1 | PNGs with a small Community Edition mark |
 
 Table: How the blueprints were recovered (27 Oct, redone 3 Nov)

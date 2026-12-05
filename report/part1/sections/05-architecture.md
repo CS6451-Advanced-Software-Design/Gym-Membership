@@ -3,7 +3,7 @@
 <!--
 Owner: Chirag. Maximum 2 pages.
 MVC, Hexagonal (self-researched, Cockburn 2005) and Interceptor (lectures, logging as the out-of-band service), why a monolith, the alternatives we rejected, the package diagram, and the hosting stack: web server, application server, Enterprise Information System, message bus.
-Evidence: report/architecture/README.md, report/tech-stack.md, ArchitectureTest.
+Evidence: report/part1/architecture/README.md, report/part1/tech-stack.md, ArchitectureTest.
 -->
 
 ## Overview

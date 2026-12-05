@@ -21,19 +21,19 @@ classpath=$(grep -o '\-cp "[^"]*"' "$app/app/scripts/InstantReverse.sh" | sed 's
 vp() { (cd "$app/app/scripts" && "$app/jre.bundle/Contents/Home/bin/java" -Djava.awt.headless=true -cp "$classpath" "com.vp.cmd.$@"); }
 
 # 1. Reverse the bytecode: the Java source parser skips records
-(cd code/monolith && ./mvnw -B -q compile -Dpmd.skip -Djacoco.skip)
+(cd code/part1/monolith && ./mvnw -B -q compile -Dpmd.skip -Djacoco.skip)
 vp InstantReverse -project "$PWD/report/blueprints/gym-membership.vpp" -path "$PWD/code/monolith/target/classes" -lang Java -pathtype folder -sourcetype class
 
 # 2. List the package dependencies from the imports (a root class stands for itself)
-(cd code/monolith/src/main/java && for f in $(find gym -name '*.java' ! -name package-info.java); do
+(cd code/part1/monolith/src/main/java && for f in $(find gym -name '*.java' ! -name package-info.java); do
   p=$(dirname "$f" | sed 's|^gym/\{0,1\}||; s|/|.|g'); [ -z "$p" ] && p=$(basename "$f" .java)
   grep -oE '^import gym\.[a-z.]+\.[A-Z]' "$f" | sed -E 's/^import gym\.//; s/\.[A-Z]$//' | sed "s|^|$p |"
-done | sort | uniq -c | awk '{print $2, $3, $1}') > report/blueprints/edges.txt
+done | sort | uniq -c | awk '{print $2, $3, $1}') > report/part1/blueprints/edges.txt
 
 # 3. Draw the diagrams: install the plugin, then run it on the project with the edge list
 plugins="$HOME/Library/Application Support/VisualParadigm/plugins/blueprint"
-mkdir -p "$plugins/classes" && cp report/blueprints/plugin/plugin.xml "$plugins"
-javac --release 11 -cp "$app/app/lib/openapi.jar" -d "$plugins/classes" report/blueprints/plugin/Blueprint.java
+mkdir -p "$plugins/classes" && cp report/part1/blueprints/plugin/plugin.xml "$plugins"
+javac --release 11 -cp "$app/app/lib/openapi.jar" -d "$plugins/classes" report/part1/blueprints/plugin/Blueprint.java
 vp Plugin -project "$PWD/report/blueprints/gym-membership.vpp" -pluginid blueprint -pluginargs "$PWD/report/blueprints/edges.txt"
 
 # 4. Export from Community Edition: the same command-line runner, with its own JVM, and only a small corner mark

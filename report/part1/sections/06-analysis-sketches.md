@@ -5,7 +5,7 @@ Owner: Dhruv.
 Candidate objects and how we found them, the class diagram (interfaces with pre- and postconditions), the sequence
 diagram, the Membership state chart (the object in the sequence diagram), and the ER diagram. Put each photo of our
 rough work next to the clean diagram it led to, with what changed.
-Evidence: report/analysis/README.md, report/sketches/README.md.
+Evidence: report/part1/analysis/README.md, report/part1/sketches/README.md.
 -->
 
 ## Candidate Objects
@@ -59,7 +59,7 @@ The ER diagram has fewer boxes than the class diagram, because only data that we
 
 ## Rough Work
 
-These are photos of our rough work, drawn by hand on paper or on an iPad, with the crossings-out left in. Chirag's three sketches worked out the hexagon, the discount Strategy and an invoice by hand. Mine follow the Membership feature: one member's year through the five states, the State pattern deciding whether a membership can be frozen, the Plan Factory, sign-up with a worked first payment, the daily checks, and how booking and check-in ask a membership what it allows. I copied the layout of each one from a GenAI reference page and then redrew it by hand. What changed between each sketch and the final diagram or code is written next to the photo in `report/sketches/README.md`; for example, the sign-up sketch writes prices in pounds instead of euros, and the State sketch only shows a yes or no, where the code also checks the 1 to 3 month limit. Dinesh's two sketches work out the Member check-in use case: `MemberService` asking `Membership.canCheckIn(now)` on the success and refusal paths, drawn before the feature was built and redrawn as the sequence diagrams the code follows.
+These are photos of our rough work, drawn by hand on paper or on an iPad, with the crossings-out left in. Chirag's three sketches worked out the hexagon, the discount Strategy and an invoice by hand. Mine follow the Membership feature: one member's year through the five states, the State pattern deciding whether a membership can be frozen, the Plan Factory, sign-up with a worked first payment, the daily checks, and how booking and check-in ask a membership what it allows. I copied the layout of each one from a GenAI reference page and then redrew it by hand. What changed between each sketch and the final diagram or code is written next to the photo in `report/part1/sketches/README.md`; for example, the sign-up sketch writes prices in pounds instead of euros, and the State sketch only shows a yes or no, where the code also checks the 1 to 3 month limit. Dinesh's two sketches work out the Member check-in use case: `MemberService` asking `Membership.canCheckIn(now)` on the success and refusal paths, drawn before the feature was built and redrawn as the sequence diagrams the code follows.
 
 ::: {.grid columns=2}
 ![The hexagon, first draft (Chirag)](../sketches/2026-10-25-hexagon-chirag.jpg){height=5.5cm}

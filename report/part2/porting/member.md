@@ -4,7 +4,7 @@ Working diagrams for porting DineshReddy's Part 1 Member code (viewing a profile
 (marking a booking attended or a no-show, folded in here rather than staying a fifth, very thin service) with
 Chen, Li & Li (2017). The notation follows [membership.md](membership.md): ovals are operations (verbs),
 rectangles are data (nouns). Data stores (the JSON files) and external entities (the member, the clock) are
-left out (§III-A). The code is in `code/microservices/member`.
+left out (§III-A). The code is in `code/part2/microservices/member`.
 
 [membership.md](membership.md) already has *register member* as C1, with *sign-up details* in and *member*
 out. This file opens Member's other operations up: viewing a profile, checking in, and recording attendance.

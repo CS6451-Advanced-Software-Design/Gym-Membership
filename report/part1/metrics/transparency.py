@@ -12,7 +12,7 @@ ORDER = ['Chirag', 'Bharat', 'DineshReddy', 'Dhruv']
 def run(*args):
     return subprocess.run(args, capture_output=True, text=True, encoding='utf8', check=True).stdout
 
-files = [f for f in run('git', 'ls-files', 'code/monolith/src').splitlines() if f.endswith('.java')]
+files = [f for f in run('git', 'ls-files', 'code/part1/monolith/src').splitlines() if f.endswith('.java')]
 
 # cloc: code lines per file (blank and comment lines left out)
 report = run(CLOC, '--by-file', '--csv', '--quiet', '--include-lang=Java', *files)
@@ -35,8 +35,8 @@ def blame(path):
 rows = []
 for path in files:
     parts = path.split('/')
-    kind = parts[3]                                   # main or test
-    package = '.'.join(parts[6:-1]) or '(root)'       # under code/monolith/src/<kind>/java/gym/
+    kind = parts[4]                                   # main or test
+    package = '.'.join(parts[7:-1]) or '(root)'       # under code/part1/monolith/src/<kind>/java/gym/
     counts = blame(path)
     total = sum(counts.values())
     owner, lines = counts.most_common(1)[0]
@@ -58,7 +58,7 @@ for package, (types, loc) in by_package.items():
 main = [r for r in rows if r['kind'] == 'main']
 test = [r for r in rows if r['kind'] == 'test']
 w(f'| **Main total** | **{len(main)}** | **{sum(r["loc"] for r in main)}** |')
-w(f'| Tests (`code/monolith/src/test`) | {len(test)} | {sum(r["loc"] for r in test)} |')
+w(f'| Tests (`code/part1/monolith/src/test`) | {len(test)} | {sum(r["loc"] for r in test)} |')
 w(f'| **All** | **{len(rows)}** | **{sum(r["loc"] for r in rows)}** |')
 w('')
 

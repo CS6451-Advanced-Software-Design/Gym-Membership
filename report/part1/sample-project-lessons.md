@@ -53,7 +53,7 @@ The hotel report's pages per section: §1 1, §2 1, §3 1, §4 5, §5 3, §6 5, 
 
 ## How we lay out ours
 
-The PDF build (`report/pdf`) already does the cover with the UL logo, the blank marking scheme, contents, page numbers, the running header and a new page per section. When writing a section:
+The PDF build (`report/part1/pdf`) already does the cover with the UL logo, the blank marking scheme, contents, page numbers, the running header and a new page per section. When writing a section:
 
 - **Figures:** `![Caption](path.png)` on its own line becomes a numbered figure with that caption. Say in the text what the reader should notice in it.
 - **Tables:** put a `Table: Caption` line under the table to number it and caption it. Leave the caption off only for small layout tables.

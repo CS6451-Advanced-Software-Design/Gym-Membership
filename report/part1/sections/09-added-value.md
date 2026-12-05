@@ -5,7 +5,7 @@ Owner: DineshReddy.
 CI/CD that fails the build when a test fails, and the deploy to Railway. Metrics leading to refactoring: PMD and CK
 before, the classes we refactored and why, and the numbers after. SonarQube Cloud on the whole codebase before and
 after, with a dashboard screenshot. UI, ORM, security and login don't count.
-Evidence: .github/workflows, the metrics comment on each PR, report/metrics (to be created).
+Evidence: .github/workflows, the metrics comment on each PR, report/part1/metrics (to be created).
 -->
 
 ## CI/CD
@@ -19,14 +19,14 @@ Going through all three workflows as the DevOps lead, I found two real problems 
 
 ## Metrics Leading to Refactoring
 
-PMD and CK run on every PR, and I saved a copy of each stage in `report/metrics/`. Both tools agreed on the same two worst classes: `BillingService`, which PMD flagged as a `GodClass`, and `MembershipService`, which had the highest WMC and RFC.
+PMD and CK run on every PR, and I saved a copy of each stage in `report/part1/metrics/`. Both tools agreed on the same two worst classes: `BillingService`, which PMD flagged as a `GodClass`, and `MembershipService`, which had the highest WMC and RFC.
 
 | Class | Before | After | What changed |
 | --- | --- | --- | --- |
 | BillingService | CBO 25, WMC 54, RFC 76, LOC 192. PMD: GodClass, TooManyMethods, ExcessiveImports | CBO 22, WMC 44, RFC 64, LOC 171. PMD: TooManyMethods | Extracted `account()` and its two helpers into a new BillingAccountFactory, so GodClass is gone |
 | MembershipService | CBO 28, WMC 36, RFC 55, LOC 134. PMD: ExcessiveImports, CouplingBetweenObjects, TooManyMethods, UseLocaleWithCaseConversions x2 | CBO 26, WMC 25, RFC 49, LOC 96. PMD: TooManyMethods | Extracted `runDailyChecks()` into a new MembershipDailyChecksService, a nightly batch over every membership, and fixed the two UseLocaleWithCaseConversions with `Locale.ROOT` |
 
-Table: PMD and CK before and after refactoring (`report/metrics/`)
+Table: PMD and CK before and after refactoring (`report/part1/metrics/`)
 
 Both new classes come out with zero PMD violations, and the full test suite stayed green before and after each change. I left Booking out while it was still being built, and when I re-checked it on 2 Nov the Command-pattern work had already cut `BookingService`'s WMC from 40 to 30, so I didn't force a third refactor.
 

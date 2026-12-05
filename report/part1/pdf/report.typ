@@ -1,5 +1,5 @@
 // The report's layout: front cover, the blank marking scheme, the table of contents, then the sections that
-// build.sh converts from report/sections. Build it with build.sh rather than compiling this file directly.
+// build.sh converts from report/part1/sections. Build it with build.sh rather than compiling this file directly.
 
 #let details = yaml("report.yaml")
 

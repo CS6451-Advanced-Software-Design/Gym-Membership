@@ -28,7 +28,7 @@ These are cheap now and impossible to reconstruct in the last week:
 
 - Commit every week under your own account, so the history and the diary agree. A burst of commits on the last day contradicts the diary.
 - Log every GenAI prompt in the same PR that uses its output.
-- As soon as every feature is implemented, run SonarQube Cloud and save the dashboard screenshot and numbers in `report/metrics/`, dated, before anyone starts refactoring. Run it again after, so the table has both.
-- Keep the PMD and CK reports from **before** each refactoring (CI artifacts or a copy in `report/metrics/`). The before numbers are the evidence.
-- Photograph rough work as soon as it's drawn: paper sketches, whiteboard sessions, early versions of a diagram. Add each photo to `report/sketches/` (see its README). Sketches can't be redrawn honestly later.
+- As soon as every feature is implemented, run SonarQube Cloud and save the dashboard screenshot and numbers in `report/part1/metrics/`, dated, before anyone starts refactoring. Run it again after, so the table has both.
+- Keep the PMD and CK reports from **before** each refactoring (CI artifacts or a copy in `report/part1/metrics/`). The before numbers are the evidence.
+- Photograph rough work as soon as it's drawn: paper sketches, whiteboard sessions, early versions of a diagram. Add each photo to `report/part1/sketches/` (see its README). Sketches can't be redrawn honestly later.
 - Each pattern owner writes a test that exercises the pattern itself (e.g. a state transition is refused, the best discount wins, a waitlisted member is promoted).

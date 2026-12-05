@@ -1,6 +1,6 @@
 # Chen's method on the Membership part
 
-Working diagrams for porting Dhruv's Part 1 code (sign up, freeze/unfreeze, cancel, pay arrears, daily checks, plans) with Chen, Li & Li (2017). Ovals are operations (verbs), rectangles are data (nouns), as in the paper's purified DFD. Data stores (the JSON files) and external entities (the member, the card, the clock) are left out (§III-A). The code is in `code/microservices/membership`. In the Part 2 split, the Member service is DineshReddy's and Billing is Chirag's; they appear here because Membership's data flows reach them.
+Working diagrams for porting Dhruv's Part 1 code (sign up, freeze/unfreeze, cancel, pay arrears, daily checks, plans) with Chen, Li & Li (2017). Ovals are operations (verbs), rectangles are data (nouns), as in the paper's purified DFD. Data stores (the JSON files) and external entities (the member, the card, the clock) are left out (§III-A). The code is in `code/part2/microservices/membership`. In the Part 2 split, the Member service is DineshReddy's and Billing is Chirag's; they appear here because Membership's data flows reach them.
 
 ## Step 1: purified DFD (manual)
 

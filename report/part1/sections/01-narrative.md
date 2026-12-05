@@ -4,7 +4,7 @@
 Owner: Dhruv. Maximum 1 page (build.sh fails the build if it's longer).
 The business problem in our own words, and the rules that make it compute heavy rather than a screen over a database:
 plans and pricing, freezes, lapsing, discounts that don't stack, referral credits, waitlists, penalties.
-Evidence: the business rules in report/requirements/README.md, the worked invoice sketch in report/sketches.
+Evidence: the business rules in report/part1/requirements/README.md, the worked invoice sketch in report/part1/sketches.
 -->
 
 We have built a membership system for a gym because right now, the staff at the front desk of the gym/fitness club are doing most of the work by hand. The gym sells 4 types of plans. After joining, the member pays for the first month and gets a 7-day free trial. If the payment is completed, the member becomes Active after the 7-day trial; if not, the membership becomes Lapsed. The membership can also be paused (frozen) for 1–3 months, once a year, and the member doesn't pay while the membership is frozen. If a payment fails 2 times in a row, the membership is Lapsed and the member can't use the gym facilities or book classes until he/she pays what's owed. If the membership stays Lapsed for 60 days, it is cancelled. Also, different plans have some rules: the Annual membership fee is paid at once, comes with no free trial and costs €50 to cancel in the first 6 months; the Student plan needs a student ID; and the Off-Peak plan only allows weekday timings between 10:00 and 16:00.

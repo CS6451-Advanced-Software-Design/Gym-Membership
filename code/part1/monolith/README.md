@@ -1,11 +1,11 @@
 # Monolith (Part 1)
 
-The Part 1 app, kept as submitted. Part 2 is beside it in [../microservices](../microservices), and the report material is in [report/](../../report).
+The Part 1 app, kept as submitted. Part 2 is beside it in [../../part2/microservices](../../part2/microservices), and the report material is in [report/](../../../report).
 
 | Path | What goes there |
 | --- | --- |
-| `pom.xml`, `mvnw`, `src/` | The Spring Boot project (see [tech-stack.md](../../report/tech-stack.md#setting-up-the-project)) |
-| [`../postman/`](../postman) | Our simulated front end, shared with the microservices since both answer the same URLs: the OpenAPI spec, the Postman collection generated from it, and an environment per version. See [Postman](#postman) |
+| `pom.xml`, `mvnw`, `src/` | The Spring Boot project (see [tech-stack.md](../../../report/part1/tech-stack.md#setting-up-the-project)) |
+| [`../../postman/`](../../postman) | Our simulated front end, shared with the microservices since both answer the same URLs: the OpenAPI spec, the Postman collection generated from it, and an environment per version. See [Postman](#postman) |
 | `data/` | The JSON files behind the repository adapters, created when the app first saves something. Not committed |
 
 ## Running it
@@ -17,7 +17,7 @@ You need a JDK 21 or newer. Maven comes with the wrapper. From this folder:
 | `./mvnw verify` | Compiles, runs every test (unit, integration and end-to-end, see [Tests](#tests)) and builds `target/gym-membership-*.jar` |
 | `./mvnw verify`, then open `target/site/jacoco/index.html` and `target/reports/pmd.html` | Coverage and PMD reports. CI also runs CK, keeps all three as the `metrics` artifact of every run, and posts a summary as a comment on the pull request, with coverage for each kind of test |
 | `./mvnw spring-boot:run` | Starts the app on http://localhost:8080. Check http://localhost:8080/actuator/health returns `UP`. |
-| `docker compose up --build monolith`, from [code/](..) | The same app in Docker, at http://monolith.localhost, with no JDK needed |
+| `docker compose up --build monolith`, from [code/](../..) | The same app in Docker, at http://monolith.localhost, with no JDK needed |
 
 ## Tests
 
@@ -41,11 +41,11 @@ CI runs each kind as its own check (**Monolith: Unit tests**, **Monolith: Integr
 | --- | --- |
 | **Monolith: Metrics** | Line coverage below 90%, or PMD's `GodClass` or `CouplingBetweenObjects` coming back (§9 removed them). It also runs CK and the [SonarQube Cloud](https://sonarcloud.io/project/overview?id=CS6451-Advanced-Software-Design_Gym-Membership) scan, which reuses the merged coverage |
 | **SonarCloud Code Analysis** | SonarQube's quality gate on the new code |
-| **Monolith: Docker build** | A `code/monolith/Dockerfile` that no longer builds, caught on the PR instead of on Railway after the merge |
+| **Monolith: Docker build** | A `code/part1/monolith/Dockerfile` that no longer builds, caught on the PR instead of on Railway after the merge |
 
 ## Postman
 
-Postman is our front end. Everything is in the public [Gym Membership workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api), and its source is in [`code/postman/`](../postman), shared by both versions:
+Postman is our front end. Everything is in the public [Gym Membership workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api), and its source is in [`code/postman/`](../../postman), shared by both versions:
 
 | Path | What it is | How it changes |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Postman is our front end. Everything is in the public [Gym Membership workspace]
 
 The app also serves the spec at `/v3/api-docs` and a browsable version, built from the same Javadoc, at its root address. Live, that is https://gym-monolith.up.railway.app/v3/api-docs and https://gym-monolith.up.railway.app:
 
-![Swagger UI showing the API overview and the Memberships, Billing, Bookings and Members endpoints](../../report/screenshots/swagger-ui.png)
+![Swagger UI showing the API overview and the Memberships, Billing, Bookings and Members endpoints](../../../report/part1/screenshots/swagger-ui.png)
 
 **Documenting an endpoint.** Write Javadoc on the controller method (first sentence is the summary, then the details, `@param` and `@return`), on its controller class (the folder description) and on the request and response records (`@param` for each field). Mark a field that can be `null` with JSpecify's `@Nullable`, so the spec allows it. Give a new controller an `@Order`, which sets where its folder goes in Postman. Declare each error response with `@ApiResponse` on the method, and add a real example response as `src/main/resources/openapi/examples/<method>-<status>.json`. Then regenerate:
 
@@ -72,12 +72,12 @@ The app also serves the spec at `/v3/api-docs` and a browsable version, built fr
 
 ## Deploying
 
-The app runs on [Railway](https://gym-monolith.up.railway.app/swagger-ui.html) and redeploys when a merge to `main` changes `code/monolith/src/main`, `pom.xml` or the `Dockerfile`, once every check on the commit has passed:
+The app runs on [Railway](https://gym-monolith.up.railway.app/swagger-ui.html) and redeploys when a merge to `main` changes `code/part1/monolith/src/main`, `pom.xml` or the `Dockerfile`, once every check on the commit has passed:
 
 | Path | What it is |
 | --- | --- |
-| `code/monolith/Dockerfile` | Builds the jar with Maven, then runs it on a Java 21 JRE. Tests and reports are skipped, since CI already ran them |
-| `.railway/railway.ts` | The Railway project as code: the service built from `code/monolith/` on `main`, its health check on `/actuator/health`, and the `gym-data` volume mounted at `/data` for the JSON files |
+| `code/part1/monolith/Dockerfile` | Builds the jar with Maven, then runs it on a Java 21 JRE. Tests and reports are skipped, since CI already ran them |
+| `.railway/railway.ts` | The Railway project as code: the service built from `code/part1/monolith/` on `main`, its health check on `/actuator/health`, and the `gym-data` volume mounted at `/data` for the JSON files |
 | `.github/workflows/deploy-check.yml` | **Deploy check**: when Railway reports a deploy to GitHub as successful, polls the live app's `/actuator/info` until it reports the deployed commit. It runs after the deploy, not on the push, because Railway waits for every check on a commit before it deploys |
 | `server.port=${PORT:8080}` | In `application.properties`, so the app listens on the port Railway gives it |
 | `LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash` | Set on the service in `railway.ts`, so the app logs JSON on Railway. Railway colours each line by its level, and every use-case call carries `useCase`, `operation`, `outcome` and `durationMs`, so a search like `@outcome:failed` lists the failed calls. Run locally, the app keeps the readable format |
@@ -90,7 +90,7 @@ railway config plan    # preview the changes
 railway config apply   # apply them
 ```
 
-Build and run the image locally with `docker build -t gym-membership code/monolith && docker run -p 8080:8080 gym-membership`.
+Build and run the image locally with `docker build -t gym-membership code/part1/monolith && docker run -p 8080:8080 gym-membership`.
 
 ## Releasing
 
@@ -100,11 +100,11 @@ Each iteration ends with a release on GitHub. Set the new version in `pom.xml` t
 git tag v0.2.0 origin/main && git push origin v0.2.0
 ```
 
-The [Release workflow](../../.github/workflows/release.yml) checks that the tag matches `pom.xml`, runs every test, and attaches the runnable jar, `openapi.yaml` and the report PDF to the release. To write the notes yourself, create the release with `gh release create` before the workflow finishes; otherwise it lists the merged PRs.
+The [Release workflow](../../../.github/workflows/release.yml) checks that the tag matches `pom.xml`, runs every test, and attaches the runnable jar, `openapi.yaml` and the report PDF to the release. To write the notes yourself, create the release with `gh release create` before the workflow finishes; otherwise it lists the merged PRs.
 
 ## Packages
 
-Package by layer with Hexagonal ports and adapters. The reasoning is in [report/architecture](../../report/architecture/README.md#package-structure). Each package has a `package-info.java` saying what belongs in it.
+Package by layer with Hexagonal ports and adapters. The reasoning is in [report/part1/architecture](../../../report/part1/architecture/README.md#package-structure). Each package has a `package-info.java` saying what belongs in it.
 
 | Package | Holds | May use |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ Taking Booking as the example:
 
 ## Adding an out-of-band service
 
-Every call to a `port.in` use case already passes through the Interceptor pattern ([report/architecture](../../report/architecture/README.md#pattern-3-interceptor-covered-in-lectures-week-7)), so logging, timing or auditing never goes into a controller or service:
+Every call to a `port.in` use case already passes through the Interceptor pattern ([report/part1/architecture](../../../report/part1/architecture/README.md#pattern-3-interceptor-covered-in-lectures-week-7)), so logging, timing or auditing never goes into a controller or service:
 
 1. Write a class in `adapter/` that implements `UseCaseInterceptor` and overrides `onBefore`, `onAfter` or `onFailure`. `UseCaseContext` gives you the use case, arguments, result, failure and elapsed time.
 2. Register it in `InterceptorConfiguration` with a priority. Lower runs first on the way in and last on the way out.

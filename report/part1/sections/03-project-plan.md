@@ -4,7 +4,7 @@
 Owner: Bharat.
 An iterative plan: each iteration with its deadline, deliverables and owner. A short paragraph per member on their
 role and contribution. The industry experience table (domains, languages, frameworks) for all four members.
-Evidence: report/roles.md, the GitHub milestones, the plan table in the course README.
+Evidence: report/part1/roles.md, the GitHub milestones, the plan table in the course README.
 -->
 
 | Iteration | Deadline | Deliverables | Owner |

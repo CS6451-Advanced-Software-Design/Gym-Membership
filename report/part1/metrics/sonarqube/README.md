@@ -3,7 +3,7 @@
 First real scan after wiring `sonar-maven-plugin` into `ci.yml`'s `metrics` job. No before-snapshot
 exists: Sonar wasn't set up until after both §9 refactorings (`BillingAccountFactory`,
 `MembershipDailyChecksService`) were already merged, so there's nothing honest to compare it against
-from before that point - see `report/sections/09-added-value.md` for why.
+from before that point - see `report/part1/sections/09-added-value.md` for why.
 
 Project: `CS6451-Advanced-Software-Design_Gym-Membership`, org `cs6451-advanced-software-design`.
 
@@ -38,4 +38,4 @@ cosmetic rating change, so instead both were resolved as `False Positive` direct
 dismissed. Confirmed via the public API afterwards: `bugs: 0`, `reliability_rating: 1.0`, both issues
 show `status: RESOLVED`, `resolution: FALSE-POSITIVE`.
 
-Screenshots: `report/screenshots/sonarqube-overview.png`, `sonarqube-security.png`, `sonarqube-security-hotspot.png`, `sonarqube-reliability.png`, `sonarqube-maintainability.png`.
+Screenshots: `report/part1/screenshots/sonarqube-overview.png`, `sonarqube-security.png`, `sonarqube-security-hotspot.png`, `sonarqube-reliability.png`, `sonarqube-maintainability.png`.

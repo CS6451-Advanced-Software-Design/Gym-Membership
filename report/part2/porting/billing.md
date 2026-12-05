@@ -1,6 +1,6 @@
 # Chen's method on the Billing part
 
-Working diagrams for porting Chirag's Part 1 Billing code (first and final bills, the monthly run, penalties, referral credits, arrears, viewing invoices) with Chen, Li & Li (2017). The notation follows [membership.md](membership.md): ovals are operations (verbs), rectangles are data (nouns). Data stores (the JSON files) and external entities (the member, the card, the clock) are left out (§III-A). The code is in `code/microservices/billing`.
+Working diagrams for porting Chirag's Part 1 Billing code (first and final bills, the monthly run, penalties, referral credits, arrears, viewing invoices) with Chen, Li & Li (2017). The notation follows [membership.md](membership.md): ovals are operations (verbs), rectangles are data (nouns). Data stores (the JSON files) and external entities (the member, the card, the clock) are left out (§III-A). The code is in `code/part2/microservices/billing`.
 
 [membership.md](membership.md) already has *bill first month* and *bill final month*, with *membership* in and *invoice* out. This file opens those two operations up and adds the rest of `BillingService`.
 

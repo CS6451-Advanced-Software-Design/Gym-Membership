@@ -6,7 +6,7 @@
 Draws the two version control charts in §8 from the git history of main: commits per week (commits.png) and pull
 requests merged into main over time (pulls.png), with the day main started to require a pull request and passing tests.
 
-Run from the repository root: uv run report/version-control/charts.py
+Run from the repository root: uv run report/part1/version-control/charts.py
 """
 import re
 import subprocess

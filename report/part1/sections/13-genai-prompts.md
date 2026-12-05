@@ -1,7 +1,7 @@
 # GenAI Prompts {#genai-prompts}
 
 <!--
-Everyone. The table comes from report/genai-prompts.md: log every prompt there, in the PR that uses its output.
+Everyone. The table comes from report/part1/genai-prompts.md: log every prompt there, in the PR that uses its output.
 -->
 
 We mainly used GenAI to move faster and to learn. It helped us build starting code and CI/CD setup, explained design patterns before we used them, and helped each of us understand what our teammates had already built so we were not working blind. We did not use it to write the report for us. Every sentence here was written by the person whose name is on it, so none of it is AI plagiarism.

@@ -1,6 +1,6 @@
 # Services (Part 2)
 
-The Part 1 monolith in [monolith/](../monolith), split into microservices behind an API gateway. One Maven module per service; [pom.xml](pom.xml) only pins versions (Spring Boot 4.1.2, Spring Cloud 2025.1.5), so no service depends on another's code.
+The Part 1 monolith in [monolith/](../../part1/monolith), split into microservices behind an API gateway. One Maven module per service; [pom.xml](pom.xml) only pins versions (Spring Boot 4.1.2, Spring Cloud 2025.1.5), so no service depends on another's code.
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ Each service owns its own JSON files. The arrows between services are the reques
 
 ## Run it
 
-From [code/](..), with Docker running:
+From [code/](../..), with Docker running:
 
 ```bash
 docker compose up --build    # the microservices, behind the gateway at http://microservices.localhost
@@ -35,7 +35,7 @@ curl microservices.localhost/plans
 docker compose down          # stop; add -v to delete the data too
 ```
 
-Until a service exists, [compose.yaml](../compose.yaml) points its route at the monolith, so the whole API works now and each service takes its paths over when it is ready (the strangler fig). That is why the monolith starts too, at http://monolith.localhost. To run only the monolith, use `docker compose up --build monolith`.
+Until a service exists, [compose.yaml](../../compose.yaml) points its route at the monolith, so the whole API works now and each service takes its paths over when it is ready (the strangler fig). That is why the monolith starts too, at http://monolith.localhost. To run only the monolith, use `docker compose up --build monolith`.
 
 ## Who owns which path
 
@@ -53,7 +53,7 @@ Routes are in [RouteConfiguration](gateway/src/main/java/gym/gateway/RouteConfig
 
 1. Create `microservices/<name>/` with a `pom.xml` whose parent is `gym:services` (copy [gateway/pom.xml](gateway/pom.xml) and swap the dependencies), and add `<module><name></module>` to [pom.xml](pom.xml).
 2. Use package `gym.<name>`, `server.port=${PORT:808x}` from the table, and expose `/actuator/health` (add `spring-boot-starter-actuator`).
-3. Add a block to [compose.yaml](../compose.yaml), and point the gateway's `<NAME>_URI` at it:
+3. Add a block to [compose.yaml](../../compose.yaml), and point the gateway's `<NAME>_URI` at it:
 
    ```yaml
    billing:
@@ -73,7 +73,7 @@ Routes are in [RouteConfiguration](gateway/src/main/java/gym/gateway/RouteConfig
 
 ## Logging
 
-The monolith logged every use-case call through its Interceptor ([`gym.interceptor`](../monolith/src/main/java/gym/interceptor)). That point no longer sees a whole request, so the same pattern now sits in the gateway ([`gym.gateway.interceptor`](gateway/src/main/java/gym/gateway/interceptor)) and logs every routed request:
+The monolith logged every use-case call through its Interceptor ([`gym.interceptor`](../../part1/monolith/src/main/java/gym/interceptor)). That point no longer sees a whole request, so the same pattern now sits in the gateway ([`gym.gateway.interceptor`](gateway/src/main/java/gym/gateway/interceptor)) and logs every routed request:
 
 ```
 call   POST /billing-runs -> billing
@@ -89,11 +89,11 @@ Each version has its own workflow, which runs only when its folder changes:
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| [Monolith](../../.github/workflows/monolith.yml) | `code/monolith/**` | Monolith: Unit tests, Integration tests, End-to-end tests, Metrics (coverage, PMD, CK, SonarQube), Docker build |
-| [Microservices](../../.github/workflows/microservices.yml) | `code/microservices/**` | Microservices: Tests, Docker build (one per service) |
+| [Monolith](../../../.github/workflows/monolith.yml) | `code/part1/monolith/**` | Monolith: Unit tests, Integration tests, End-to-end tests, Metrics (coverage, PMD, CK, SonarQube), Docker build |
+| [Microservices](../../../.github/workflows/microservices.yml) | `code/part2/microservices/**` | Microservices: Tests, Docker build (one per service) |
 
-**Metrics (DineshReddy, confirmed with Chirag):** the Microservices workflow has no equivalent to the Monolith workflow's `metrics` job yet, so no microservice gets coverage, CK, PMD or SonarQube checked. Adding that job (looping over whichever service modules exist) is in progress, mirroring [the monolith's `metrics` job](../../.github/workflows/monolith.yml).
+**Metrics (DineshReddy, confirmed with Chirag):** the Microservices workflow has no equivalent to the Monolith workflow's `metrics` job yet, so no microservice gets coverage, CK, PMD or SonarQube checked. Adding that job (looping over whichever service modules exist) is in progress, mirroring [the monolith's `metrics` job](../../../.github/workflows/monolith.yml).
 
-Railway deploys both from [.railway/railway.ts](../../.railway/railway.ts): the monolith as `gym-membership`, and the gateway as `gateway` at https://gym-microservices.up.railway.app, which reaches the monolith over Railway's private network. When your service is ready, add it there as well (its `SERVICE`, its watch patterns, a volume) and point the gateway's `*_URI` at it, then add it to the Docker build matrix in the Microservices workflow. [Deploy check](../../.github/workflows/deploy-check.yml) confirms each deploy went live.
+Railway deploys both from [.railway/railway.ts](../../../.railway/railway.ts): the monolith as `gym-membership`, and the gateway as `gateway` at https://gym-microservices.up.railway.app, which reaches the monolith over Railway's private network. When your service is ready, add it there as well (its `SERVICE`, its watch patterns, a volume) and point the gateway's `*_URI` at it, then add it to the Docker build matrix in the Microservices workflow. [Deploy check](../../../.github/workflows/deploy-check.yml) confirms each deploy went live.
 
 **Staying inside the Hobby plan ($5 a month of usage).** Both Railway services sleep after about 5 minutes without traffic and wake on the next request, so the first request after a quiet spell takes a few seconds (and can get a 502 while the app starts). Each is capped at 512 MB and runs the JVM with `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k`; measured on 29 Nov, each used about 135 MB and started in under 2 seconds, so even awake all month the two cost about $3. The workspace emails at $5 of usage and takes everything offline at $10, the lowest hard limit Railway allows. A new service should get the same `deploy` and `JAVA_TOOL_OPTIONS` in `railway.ts`, and adds roughly $1.50 a month if it never sleeps.

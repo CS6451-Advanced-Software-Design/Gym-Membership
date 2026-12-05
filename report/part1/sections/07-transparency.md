@@ -4,7 +4,7 @@
 Owner: Bharat.
 Every number comes from a tool, named next to the table: cloc for lines of code, git blame or a script for authorship.
 Tables: classes per package with totals, every class with its author and LOC, LOC per member, and who did what for
-patterns, testing and CI/CD. Then the diary, which comes from report/diary.md.
+patterns, testing and CI/CD. Then the diary, which comes from report/part1/diary.md.
 -->
 
 ## Classes per Package
