@@ -9,7 +9,7 @@
 	</parent>
 	<artifactId>scheduling</artifactId>
 	<name>scheduling</name>
-	<description>Scheduling service: classes, bookings, waitlist and undo</description>
+	<description>Scheduling service: the class timetable and booking (book, waitlist, cancel, undo). Chen candidates "manage schedule" and "manage bookings", regrouped by data ownership</description>
 
 	<dependencies>
 		<dependency>

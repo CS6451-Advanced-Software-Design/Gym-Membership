@@ -42,7 +42,6 @@ class MemberApplicationTest {
         String address = "http://localhost:" + OTHER_SERVICES.getAddress().getPort();
         registry.add("gym.persistence.directory", data::toString);
         registry.add("gym.services.membership", () -> address);
-        registry.add("gym.services.scheduling", () -> address);
     }
 
     @AfterAll

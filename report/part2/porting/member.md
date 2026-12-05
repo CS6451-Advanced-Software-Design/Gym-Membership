@@ -80,15 +80,17 @@ flowchart LR
 
 | Service | Candidates | Why these belong together |
 | --- | --- | --- |
-| **Member (DineshReddy)** | A1, A2, A3 | *member* and *check-in* are Member's own data; *booking* has no store here, but marking it is grouped with Member rather than left as a third, one-operation service, since check-in was already Attendance's sibling in Part 1 |
+| **Member (DineshReddy)** | A1, A2 | *member* and *check-in* are Member's own data |
 | Membership (Dhruv) | none, but it owns A2's input | *access decision* (`canCheckIn`) is Membership's, asked over HTTP instead of reading a shared repository |
-| Scheduling (Bharat) | none, but it owns A3's input and store | *booking* itself lives in Scheduling's `bookings.json`; A3 reads and saves it over HTTP instead of a shared repository |
-| Billing (Chirag) | none, but it owns A4's effect | A4 asks Billing to charge the no-show fee, the same `POST /charges` Scheduling uses for late cancellations and premium classes (B3 in billing.md) |
+| Scheduling (Bharat + DineshReddy) | A3, but moved here instead of Member | *booking* lives in Scheduling's own `bookings.json`, and checking it has started needs the class, also Scheduling's. Keeping A3 with Member would have meant Member calling back into Scheduling for the very same data, with nothing gained from the split |
+| Billing (Chirag) | none, but it owns A4's effect | A4 asks Billing to charge the no-show fee, the same `POST /charges` Scheduling uses for late cancellations and premium classes (B3 in billing.md), now called directly from Scheduling rather than crossing back through Member |
 | none | A5 | as in membership.md, a service that only writes a log line would be a nano-service |
 
 **Where this stands:** A1 (register, find by email) and A2 (check in, calling Membership for the access
-decision) are built and tested. A3 and A4 are not yet built - they need an endpoint on Scheduling's side to
-read and save the booking being marked, agreed with Bharat but not yet implemented on either side.
+decision) are built and tested, here in Member. A3 moved to Scheduling during the shared-scheduling rebalance
+(2 Dec) rather than staying here — see [scheduling.md](scheduling.md) for its diagrams. A3's gateway route
+(`/bookings/{bookingId}/attended`, `/bookings/{bookingId}/no-show`) is unchanged; only which service answers
+it changed, from the monolith/Member to Scheduling.
 
 ```mermaid
 flowchart LR
@@ -96,13 +98,13 @@ flowchart LR
     subgraph memberSvc [Member service: DineshReddy]
         A1([register member + member])
         A2([check in + check-in])
-        A3([record attendance + booking])
     end
     subgraph membershipSvc [Membership service: Dhruv]
         C4([manage lifecycle + membership])
     end
-    subgraph schedulingSvc [Scheduling service: Bharat]
+    subgraph schedulingSvc [Scheduling service: Bharat + DineshReddy]
         S1([booking + waitlist])
+        A3([record attendance + booking])
     end
     subgraph billingSvc [Billing service: Chirag]
         B3([record charge + charge])
@@ -111,9 +113,9 @@ flowchart LR
     gateway -->|"/bookings/{id}/attended, /bookings/{id}/no-show"| A3
     C4 -->|"GET /members?email=, POST /members"| A1
     A2 -->|"GET /memberships?memberId=, /memberships/{id}/access?at="| C4
-    A3 -.->|"not yet built: read and save the booking"| S1
-    A3 -.->|"not yet built: POST /charges"| B3
+    A3 -->|"reads and saves the same booking, in-process"| S1
+    A3 -->|"POST /charges"| B3
 ```
 
-Each solid arrow between services is a data flow in the condensed DFD that already crosses a service boundary
-and is built; the dashed ones are agreed but not yet implemented.
+A3 moved from Member onto Scheduling (2 Dec): every solid arrow here is built. See
+[scheduling.md](scheduling.md) for A3's own Chen diagrams.
