@@ -13,9 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * What the other services ask of a membership. In the monolith, Scheduling, Attendance and Billing read and
- * saved memberships through the shared repository; now only this service touches memberships.json, so these
- * requests replace those reads and writes:
+ * The requests other services make about a membership, since only this service stores memberships:
  *
  * <table>
  *   <caption>Who calls what</caption>

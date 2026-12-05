@@ -6,9 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Driven port to the Billing service: the Part 1 calls into {@code CalculateChargesUseCase},
- * {@code RecordChargeUseCase}, {@code PayArrearsUseCase} and {@code ViewInvoicesUseCase}, gathered into the
- * five that Membership makes. In the monolith they were method calls; now they cross the network.
+ * What Membership needs from the Billing service. In Part 1 these were method calls; now they are HTTP requests.
  */
 public interface Billing {
 

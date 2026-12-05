@@ -6,9 +6,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * An invoice as Billing sends it. Billing owns invoices; Membership only reads them: whether the first charge
- * was paid, and whether a membership owes two in a row (BR-M4). In Chen's terms it is the data that flows
- * from "bill membership" into "manage membership lifecycle", so this service keeps no copy of it.
+ * An invoice as Billing sends it. Membership only reads it, to see if the first charge was paid and if two
+ * in a row are unpaid (BR-M4). It is never stored here.
  *
  * @param id the invoice id
  * @param membershipId the membership it bills

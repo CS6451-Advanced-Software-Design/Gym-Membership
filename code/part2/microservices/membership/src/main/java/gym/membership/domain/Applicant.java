@@ -1,9 +1,8 @@
 package gym.membership.domain;
 
 /**
- * Someone signing up, as the Membership service sees them. In the monolith the plans checked a stored
- * {@code Member}; here the member belongs to the Member service, and eligibility is checked before it is
- * registered, so a refused sign-up stores nothing anywhere.
+ * Someone signing up. The plan checks they are eligible before the Member service registers them, so a
+ * refused sign-up stores nothing.
  *
  * @param name their full name
  * @param email where notifications go, and how a returning member is recognised

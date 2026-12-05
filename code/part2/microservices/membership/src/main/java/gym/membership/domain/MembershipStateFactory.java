@@ -4,9 +4,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Factory pattern: turns a {@link MembershipStatus} into the shared {@link MembershipState} singleton that
- * knows its rules, the same role {@link PlanFactory} plays for {@link Plan}. Keeps {@link MembershipState}
- * itself free of static references to its own subclasses.
+ * Factory pattern: gives the shared {@link MembershipState} object for a status, as {@link PlanFactory}
+ * does for plans.
  */
 public final class MembershipStateFactory {
 

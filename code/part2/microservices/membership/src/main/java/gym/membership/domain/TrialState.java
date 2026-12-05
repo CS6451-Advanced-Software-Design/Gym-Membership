@@ -50,7 +50,7 @@ public class TrialState extends MembershipState {
     }
 
     /**
-     * The first charge: a declined one is remembered, so the trial ends Lapsed.
+     * Remembers a declined first payment, so the trial ends Lapsed.
      */
     @Override
     public Membership recordPayment(Membership membership, boolean paid, LocalDate today) {
@@ -58,16 +58,11 @@ public class TrialState extends MembershipState {
     }
 
     /**
-     * Paying a declined first charge during the trial lets it end Active.
+     * Paying the declined first payment lets the trial end Active.
      */
     @Override
     public Membership payArrears(Membership membership) {
         return membership.withFailedPayments(0);
-    }
-
-    @Override
-    public Membership cancel(Membership membership) {
-        return membership.moveTo(MembershipStatus.CANCELLED);
     }
 
     @Override

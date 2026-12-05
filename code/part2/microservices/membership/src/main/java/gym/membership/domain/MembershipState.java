@@ -4,11 +4,12 @@ import java.time.LocalDate;
 import java.util.Locale;
 
 /**
- * State pattern: what a {@link Membership} may do depends on where it is in its lifecycle. Each state
- * overrides only the operations it allows. The rest are refused here, so a frozen membership can't book a
- * class without any {@code if} on the status in Membership or the services.
+ * State pattern: each membership status is its own class, and it decides what the membership may do.
+ * Most actions are refused here, and a state overrides only the ones it allows. Cancelling is the
+ * opposite: allowed here, and refused only by {@link CancelledState}. So no code needs an {@code if} on
+ * the status.
  *
- * <p>The states keep no fields, so one instance of each is shared, created by {@link MembershipStateFactory}.
+ * <p>States hold no data, so {@link MembershipStateFactory} shares one object of each.
  */
 public abstract class MembershipState {
 
@@ -34,7 +35,7 @@ public abstract class MembershipState {
     }
 
     /**
-     * Only a Trial counts its bookings, so the other states have nothing to hand back.
+     * Only a Trial counts bookings, so other states have nothing to undo.
      */
     public Membership undoBooking(Membership membership) {
         return membership;
@@ -53,7 +54,7 @@ public abstract class MembershipState {
     }
 
     /**
-     * Payments taken while a membership isn't billed change nothing.
+     * By default a payment doesn't change the membership.
      */
     public Membership recordPayment(Membership membership, boolean paid, LocalDate today) {
         return membership;
@@ -63,8 +64,11 @@ public abstract class MembershipState {
         throw refused(membership, "pay arrears");
     }
 
+    /**
+     * Every state can be cancelled except Cancelled itself.
+     */
     public Membership cancel(Membership membership) {
-        throw refused(membership, "be cancelled");
+        return membership.moveTo(MembershipStatus.CANCELLED);
     }
 
     public Membership expire(Membership membership, LocalDate today) {
@@ -72,7 +76,7 @@ public abstract class MembershipState {
     }
 
     /**
-     * Nothing is due by default.
+     * By default the daily check changes nothing.
      */
     public Membership checkOn(Membership membership, LocalDate today) {
         return membership;

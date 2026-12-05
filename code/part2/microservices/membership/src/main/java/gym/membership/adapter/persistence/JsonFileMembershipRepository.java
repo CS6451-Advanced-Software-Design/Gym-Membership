@@ -6,8 +6,8 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Keeps memberships in memberships.json, in this service's own folder. Scheduling, Attendance and Billing
- * ask this service for a membership over HTTP instead of reading the file (database per service).
+ * Keeps memberships in memberships.json. Only this service reads the file; other services ask over HTTP
+ * (database per service).
  */
 @Repository
 public class JsonFileMembershipRepository extends JsonFileRepository<Membership, String> implements MembershipRepository {

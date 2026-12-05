@@ -4,8 +4,7 @@ import gym.membership.domain.Applicant;
 import java.util.Optional;
 
 /**
- * Driven port to the Member service. In the monolith this was {@code MemberRepository}; the member data moved
- * out, so the port now names what Membership needs from it and nothing more: Membership keeps only member ids.
+ * What Membership needs from the Member service. Membership stores only member ids, not member details.
  */
 public interface MemberDirectory {
 

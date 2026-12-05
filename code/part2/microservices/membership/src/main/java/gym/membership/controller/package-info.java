@@ -1,4 +1,4 @@
 /**
- * Driving adapters: the REST API, and the Clock's daily job.
+ * The REST API and the daily job.
  */
 package gym.membership.controller;

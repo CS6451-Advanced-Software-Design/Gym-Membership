@@ -4,8 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Outbound port for storing domain objects, the same one every Part 1 feature used. Services depend on this
- * interface, never on how or where the objects are stored.
+ * Port for storing domain objects. Services use this interface and don't know how the objects are stored.
  *
  * @param <T> the domain type
  * @param <ID> the type of its identifier

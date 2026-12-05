@@ -7,8 +7,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /**
- * One REST client per service Membership calls, each with short timeouts: a service that is down should fail
- * a request fast with 503, not hold it open.
+ * One HTTP client for each service we call. Short timeouts mean a service that is down gives a quick 503.
  */
 @Configuration
 public class HttpClientConfiguration {

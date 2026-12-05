@@ -11,9 +11,8 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 /**
- * Turns another service's answer back into the exceptions the use cases already handle, so a 404 or 422
- * from Billing reads the same as it did when Billing was a method call, and a service that doesn't answer
- * becomes {@link ServiceUnavailableException}.
+ * Turns another service's error into our own exceptions: 404 becomes NotFoundException, 422 becomes
+ * RuleViolationException, and no answer becomes {@link ServiceUnavailableException}.
  */
 final class Calls {
 
@@ -38,7 +37,7 @@ final class Calls {
     }
 
     /**
-     * The {@code detail} of an RFC 9457 problem, which every service answers errors with.
+     * The error message from the other service's problem response.
      */
     private static String detail(HttpClientErrorException exception) {
         try {
@@ -47,7 +46,7 @@ final class Calls {
                 return problem.getDetail();
             }
         } catch (RuntimeException unreadable) {
-            // Not a problem response, so fall back to the status line
+            // Not a problem response, so use the status line instead
         }
         return exception.getStatusCode() + " " + exception.getStatusText();
     }

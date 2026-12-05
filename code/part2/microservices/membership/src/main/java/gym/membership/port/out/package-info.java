@@ -1,4 +1,4 @@
 /**
- * Driven ports: what the Membership service needs from outside, i.e. storage and the services it calls.
+ * Ports for what the Membership service needs from outside: storage and the services it calls.
  */
 package gym.membership.port.out;
