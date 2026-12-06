@@ -3,6 +3,7 @@ package gym.gateway.interceptor;
 import java.time.Duration;
 import java.util.UUID;
 import org.springframework.cloud.gateway.server.mvc.common.MvcUtils;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.client.ResourceAccessException;
@@ -18,6 +19,10 @@ import org.springframework.web.servlet.function.ServerResponse;
  *
  * <p>A service that can't be reached is answered with 503 Service Unavailable, naming the service, instead of a
  * bare 500; anything else that goes wrong is rethrown once the interceptors have seen it.
+ *
+ * <p>A service that sleeps when idle (as on Railway) takes several seconds to wake, and the first connection to it
+ * fails meanwhile. For up to the wake timeout, a GET or HEAD that can't reach its service is tried again each second
+ * instead of answered with 503. Other methods are never repeated, so a write can't happen twice.
  */
 public class RequestInterception implements HandlerFilterFunction<ServerResponse, ServerResponse> {
 
@@ -28,10 +33,15 @@ public class RequestInterception implements HandlerFilterFunction<ServerResponse
      */
     public static final String ROUTE = "X-Gateway-Route";
 
+    private static final Duration RETRY_INTERVAL = Duration.ofSeconds(1);
+
     private final RequestInterceptor dispatcher;
 
-    public RequestInterception(RequestInterceptor dispatcher) {
+    private final Duration wakeTimeout;
+
+    public RequestInterception(RequestInterceptor dispatcher, Duration wakeTimeout) {
         this.dispatcher = dispatcher;
+        this.wakeTimeout = wakeTimeout;
     }
 
     @Override
@@ -43,9 +53,7 @@ public class RequestInterception implements HandlerFilterFunction<ServerResponse
         dispatcher.onBefore(context);
         long start = System.nanoTime();
         try {
-            ServerResponse response = next.handle(ServerRequest.from(request)
-                    .headers(headers -> headers.set(REQUEST_ID, requestId))
-                    .build());
+            ServerResponse response = forward(request, next, requestId);
             context.answered(response.statusCode().value(), Duration.ofNanos(System.nanoTime() - start));
             dispatcher.onAfter(context);
             response.headers().set(REQUEST_ID, requestId);
@@ -63,6 +71,27 @@ public class RequestInterception implements HandlerFilterFunction<ServerResponse
             }
             throw exception;
         }
+    }
+
+    private ServerResponse forward(ServerRequest request, HandlerFunction<ServerResponse> next, String requestId)
+            throws Exception {
+        long deadline = System.nanoTime() + wakeTimeout.toNanos();
+        while (true) {
+            try {
+                return next.handle(ServerRequest.from(request)
+                        .headers(headers -> headers.set(REQUEST_ID, requestId))
+                        .build());
+            } catch (ResourceAccessException exception) {
+                if (!repeatable(request) || System.nanoTime() + RETRY_INTERVAL.toNanos() > deadline) {
+                    throw exception;
+                }
+                Thread.sleep(RETRY_INTERVAL);
+            }
+        }
+    }
+
+    private static boolean repeatable(ServerRequest request) {
+        return HttpMethod.GET.equals(request.method()) || HttpMethod.HEAD.equals(request.method());
     }
 
     /**
