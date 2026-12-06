@@ -58,6 +58,8 @@ export default defineRailway(() => {
       ATTENDANCE_URI: internal,
       SCHEDULING_URI: internal,
       BILLING_URI: internal,
+      // The monolith sleeps too and takes about 15 s to wake, so the first GET waits for it instead of getting a 503
+      WAKE_TIMEOUT: "30s",
     },
   });
 

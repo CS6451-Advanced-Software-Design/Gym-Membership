@@ -31,7 +31,7 @@ To decide which operations belonged together, we used Chen et al.’s (2017) met
 ## Chen's Dataflow-Driven Approach {#chen-approach}
 
 <!--
-Owner: Dhruv. About half a page. The steps of the method in your own words, as in the guest lecture: from the
+Owner: Dhruv. About half a page. The steps of the method in your own words, as in the paper talk: from the
 business logic to a purified data flow diagram, condensing it with the merge rules, and identifying the candidate
 services.
 -->

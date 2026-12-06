@@ -39,7 +39,7 @@ See [report/part1/roles.md](report/part1/roles.md) for the full role split.
 | Folder | What lives there |
 | --- | --- |
 | [report/part1/](report/part1) | Part 1 report, as submitted: write-ups, diagrams, diary, GenAI log, plans |
-| [report/part2/](report/part2/README.md) | Part 2 report: the sections, who writes each one, Chen's porting notes, the guest-lecture slides and the Part 2 GenAI log |
+| [report/part2/](report/part2/README.md) | Part 2 report: the sections, who writes each one, Chen's porting notes, the paper talk slides and the Part 2 GenAI log |
 | [code/part1/monolith/](code/part1/monolith) | Part 1, the monolith, kept as submitted: the Spring Boot project and its JSON data |
 | [code/part2/microservices/](code/part2/microservices) | Part 2: the microservices and the API gateway in front of them, one Maven module each. [compose.yaml](code/compose.yaml) runs them all |
 | [code/postman/](code/postman) | The Postman collection, OpenAPI spec and environments, shared by both versions: one environment each for the monolith and the microservices, locally and live |
@@ -67,7 +67,7 @@ See [report/part1/roles.md](report/part1/roles.md) for the full role split.
 | [report/part2/README.md](report/part2/README.md) | Part 2: the report plan, who writes what, and the dates |
 | [report/part2/sections](report/part2/sections) | **The Part 2 report itself**: one Markdown file per section, in the briefing's order. Each file starts with a comment saying what it needs and who owns it |
 | [report/part2/porting](report/part2/porting) | Part 2: Chen's purified DFDs, merge logs and candidate services for each part |
-| [report/part2/presentation](report/part2/presentation) | Part 2: the guest-lecture slides on Chen's approach (report appendix) |
+| [report/part2/presentation](report/part2/presentation) | Part 2: the paper talk slides on Chen's approach (report appendix) |
 | [report/part2/genai-prompts.md](report/part2/genai-prompts.md) | Every GenAI prompt used in Part 2 |
 
 ## Patterns
