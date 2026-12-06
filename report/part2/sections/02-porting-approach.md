@@ -17,12 +17,17 @@ service owns its data, independent deployment, communication over the network, a
 taking down the rest. Cite your sources in §10.
 -->
 
-*To be written by Chirag.*
+| Property | Evidence from the gym system |
+| --- | --- |
+| Business capabilities (Lewis and Fowler, 2014) | In Part 1, booking a class and issuing an invoice ran in the same application. After the split, Scheduling owns booking rules and Billing owns invoices and charges (Scheduling and Billing porting logs, step 4). |
+| Data ownership (Lewis and Fowler, 2014) | In the monolith, Billing’s account factory read both the member and membership repositories. Each of the four business services now has its own data volume. Billing asks Member for member details and Membership for plan details (Billing porting log, step 4, B1). |
+| Lightweight communication (Lewis and Fowler, 2014) | At sign-up, Membership sends the membership ID and joining date to Billing over HTTP. Billing calculates the invoice. HTTP carries the data between the services (Membership porting log, step 4). |
+| Independent deployment (Newman, 2021) | Part 1 packaged booking and billing together. In Part 2 the build produces a separate Docker image for each service. Billing was added as its own build target in PR #215. |
 
 ## Chen's Dataflow-Driven Approach {#chen-approach}
 
 <!--
-Owner: Dhruv. About half a page. The steps of the method in your own words, as in the guest lecture: from the
+Owner: Dhruv. About half a page. The steps of the method in your own words, as in the paper talk: from the
 business logic to a purified data flow diagram, condensing it with the merge rules, and identifying the candidate
 services.
 -->

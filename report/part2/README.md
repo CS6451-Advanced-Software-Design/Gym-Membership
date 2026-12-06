@@ -19,7 +19,7 @@ The report follows the order in the Part 2 briefing. Part 1 already explains the
 | 8 | [Reflection](sections/08-reflection.md) | Pass/Fail | 2 | Everyone (own part) |
 | 9 | [GenAI prompts](sections/09-genai-prompts.md) | Pass/Fail | 1–2 | Everyone (log your own) |
 | 10 | [References](sections/10-references.md) | Pass/Fail | 0.5 | DineshReddy (everyone adds theirs) |
-| — | [Appendix: guest-lecture slides](sections/11-appendix-slides.md) | — | 5 | Bharat |
+| — | [Appendix: paper talk slides](sections/11-appendix-slides.md) | — | 5 | Bharat |
 
 ### Each person's share
 
@@ -54,10 +54,11 @@ Everyone also writes their own paragraph in §7, their own part of §8, and logs
 | Where | What is in it |
 | --- | --- |
 | [porting/](porting) | Chen's DFDs, merge logs and candidate services for each part |
-| [presentation/](presentation) | Our guest-lecture slides on Chen's approach |
+| [presentation/](presentation) | Our paper talk slides on Chen's approach (18 Nov) |
 | [sketches/](sketches/README.md) | Hand-drawn sketches for the report, and how to add yours |
 | [code/part2/microservices](../../code/part2/microservices/README.md) | The services, who owns them, and how they call each other |
 | [report/part1](../part1) | The Part 1 report, diagrams and metrics |
+| [papers/](papers) | MicroValid (Cojocaru, Uta and Oprescu, 2019), the metrics framework for §5: granularity, coupling and cohesion in §II-B |
 
 ## Build the PDF
 
