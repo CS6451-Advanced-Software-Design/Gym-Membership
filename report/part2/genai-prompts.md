@@ -2,7 +2,7 @@
 
 The Part 2 spec requires the **list of prompts** in the main body of the report. GenAI may bootstrap artefacts such as diagrams and code. It must **not** be used to improve the writing: the student voice must be audible.
 
-Entries 1–12 used Claude Code. Entries 13–18 used Codex. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
+Entries 1–12 used Claude Code. Entries 13–19 used Codex. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
 
 | # | Date | Member | Prompt | Used for |
 | --- | --- | --- | --- | --- |
@@ -24,5 +24,6 @@ Entries 1–12 used Claude Code. Entries 13–18 used Codex. Each row keeps the 
 | 16 | 6 Dec | Chirag | "Smaller fixes, all yours to make" with corrections to the discussion scope, metric coverage, method, limitations, citations and prompt-log style | Checked the scores against the script, completed §5 and corrected the prompt log |
 | 17 | 6 Dec | Chirag | "i did not understand clearly why entities got a 0.0 from report" | Clarified the duplicate-name rule and the separate 7.9 score in §5 |
 | 18 | 6 Dec | Chirag | "so we wrote the script? should we improve it?", then "lets do that based on that update everything" | Added the domain-package comparison to the script, regenerated the metrics and chart, and updated §5 |
+| 19 | 6 Dec | Chirag | "lets now focus on" §2.1 Key Properties of Microservices | Checked the monolith and service examples, prepared the evidence table and added references |
 
 Table: GenAI prompts (Part 2)
