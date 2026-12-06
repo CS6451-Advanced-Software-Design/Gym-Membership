@@ -23,11 +23,14 @@
 | Granularity: nanoentities | 0.32 | 6.8 | acceptable |
 | Coupling: dependencies | 0.25 | 10.0 | good |
 | Coupling: SCC |  | 5.0 | failed |
-| Cohesion: entities | 0.21 | 0.0 | failed |
-| Cohesion: entities, duplicates ignored | 0.21 | 7.9 | good |
+| Entities: all types (27 repeated names) | 0.21 | 0.0 | failed |
+| Entities: domain (11 repeated names) | 0.39 | 0.0 | failed |
+| Entities: all types, balance only | 0.21 | 7.9 | good |
 | Cohesion: relations | 0.41 | 5.9 | acceptable |
 | Cohesion: responsibilities | 0.33 | 6.7 | acceptable |
 
 Strongly connected components: {billing, member, membership}; {scheduling}
 
-Class names found in more than one service: Billing (membership, scheduling); Calls (member, membership, scheduling, billing); ChargeType (scheduling, billing); ErrorHandler (member, membership, scheduling, billing); EventNotificationSender (member, membership, scheduling, billing); HttpBilling (membership, scheduling); HttpClientConfiguration (member, membership, scheduling, billing); HttpMemberDirectory (membership, billing); Invoice (membership, billing); InvoiceResponse (membership, billing); JsonFileRepository (member, membership, scheduling, billing); Member (member, billing); MemberDirectory (membership, billing); Membership (member, membership, billing); MembershipStatus (member, membership, billing); Money (membership, scheduling, billing); NotFoundException (member, membership, scheduling, billing); Notification (member, membership, scheduling, billing); NotificationLog (member, membership, scheduling, billing); NotificationSender (member, membership, scheduling, billing); PersistenceProperties (member, membership, scheduling, billing); Plan (membership, billing); PlanType (membership, scheduling); Repository (member, membership, scheduling, billing); RuleViolationException (member, membership, scheduling, billing); ServiceProperties (member, membership, scheduling, billing); ServiceUnavailableException (member, membership, scheduling, billing)
+Type names found in more than one service: Billing (membership, scheduling); Calls (member, membership, scheduling, billing); ChargeType (scheduling, billing); ErrorHandler (member, membership, scheduling, billing); EventNotificationSender (member, membership, scheduling, billing); HttpBilling (membership, scheduling); HttpClientConfiguration (member, membership, scheduling, billing); HttpMemberDirectory (membership, billing); Invoice (membership, billing); InvoiceResponse (membership, billing); JsonFileRepository (member, membership, scheduling, billing); Member (member, billing); MemberDirectory (membership, billing); Membership (member, membership, billing); MembershipStatus (member, membership, billing); Money (membership, scheduling, billing); NotFoundException (member, membership, scheduling, billing); Notification (member, membership, scheduling, billing); NotificationLog (member, membership, scheduling, billing); NotificationSender (member, membership, scheduling, billing); PersistenceProperties (member, membership, scheduling, billing); Plan (membership, billing); PlanType (membership, scheduling); Repository (member, membership, scheduling, billing); RuleViolationException (member, membership, scheduling, billing); ServiceProperties (member, membership, scheduling, billing); ServiceUnavailableException (member, membership, scheduling, billing)
+
+Repeated names within domain packages: ChargeType, Invoice, Member, Membership, MembershipStatus, Money, NotFoundException, Notification, Plan, PlanType, RuleViolationException
