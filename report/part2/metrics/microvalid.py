@@ -1,11 +1,12 @@
-"""MicroValid scores for our four business services, computed from the code on main.
+"""Our Python implementation of selected MicroValid tests for four business services.
 
 Formulas follow the MicroValid source (github.com/michelcojocaru/MasterProject, logic/*Checker.java):
   Cv-based tests:  score = |Cv - 1| * 10, Cv = population std dev / mean
   Dependencies:    10.0 if balanced (at most one service with no outward calls and at most one change
                    between neighbouring counts), otherwise the Cv formula
   SCC:             (number of strongly connected components / number of services) * 10
-  Entities:        fails (0.0) if a class name appears in more than one service
+  Entities:        fails (0.0) if a type name repeats across services (application entry points excluded).
+                   We also report the result for domain packages alone and the all-type balance score.
 Bands from the paper (§III-B): [0, 5] failed, (5, 7.5] acceptable, (7.5, 10] good.
 
 The gateway is left out: it only routes requests and owns no domain classes.
@@ -141,13 +142,34 @@ def chart(rows: list[tuple[str, float]]) -> str:
     return '\n'.join(parts)
 
 
+def repeated_names(types_by_service: dict[str, set[str]]) -> dict[str, list[str]]:
+    owners = defaultdict(list)
+    for service, names in types_by_service.items():
+        for name in names:
+            if not name.endswith('Application'):
+                owners[name].append(service)
+    return {name: services for name, services in owners.items() if len(services) > 1}
+
+
+def entity_score(types_by_service: dict[str, set[str]], duplicates: dict[str, list[str]]) -> tuple[float, float]:
+    cv, score = cv_score([len(names) for names in types_by_service.values()])
+    return cv, 0.0 if duplicates else score
+
+
 def main() -> None:
     loc, classes, nano, endpoints, graph, relations = {}, {}, {}, {}, {}, {}
+    domain_classes = {}
     for service in SERVICES:
         files = sources(service)
         text = [f.read_text() for f in files]
         loc[service] = sum(lines_of_code(f) for f in files)
-        classes[service] = sorted({m.group(2) for t in text for m in TYPE.finditer(t)})
+        classes[service], domain_classes[service] = set(), set()
+        domain = ROOT / service / 'src/main/java/gym' / service / 'domain'
+        for path, source in zip(files, text):
+            names = {match.group(2) for match in TYPE.finditer(source)}
+            classes[service].update(names)
+            if domain in path.parents:
+                domain_classes[service].update(names)
         nano[service] = sum(nanoentities(t) for t in text)
         endpoints[service] = sum(len(ENDPOINT.findall(t)) for t in text)
         calls = outward(service)
@@ -155,11 +177,8 @@ def main() -> None:
         for target, shared in calls.items():
             relations[(service, target)] = len(shared)
 
-    owners = defaultdict(list)
-    for service, names in classes.items():
-        for name in names:
-            owners[name].append(service)
-    duplicates = {n: s for n, s in owners.items() if len(s) > 1 and not n.endswith('Application')}
+    duplicates = repeated_names(classes)
+    domain_duplicates = repeated_names(domain_classes)
 
     out_counts = [len(graph[s]) for s in SERVICES]
     components = tarjan(graph)
@@ -168,9 +187,9 @@ def main() -> None:
     tests['Granularity: nanoentities'] = cv_score([nano[s] for s in SERVICES])
     tests['Coupling: dependencies'] = (cv_score(out_counts)[0], 10.0 if balanced(out_counts) else cv_score(out_counts)[1])
     tests['Coupling: SCC'] = (None, round(len(components) / len(SERVICES) * 10, 1))
-    tests['Cohesion: entities'] = (cv_score([len(classes[s]) for s in SERVICES])[0],
-                                   0.0 if duplicates else cv_score([len(classes[s]) for s in SERVICES])[1])
-    tests['Cohesion: entities, duplicates ignored'] = cv_score([len(classes[s]) for s in SERVICES])
+    tests[f'Entities: all types ({len(duplicates)} repeated names)'] = entity_score(classes, duplicates)
+    tests[f'Entities: domain ({len(domain_duplicates)} repeated names)'] = entity_score(domain_classes, domain_duplicates)
+    tests['Entities: all types, balance only'] = cv_score([len(classes[s]) for s in SERVICES])
     tests['Cohesion: relations'] = cv_score(list(relations.values()))
     tests['Cohesion: responsibilities'] = cv_score([endpoints[s] for s in SERVICES])
 
@@ -189,8 +208,9 @@ def main() -> None:
     for name, (cv, score) in tests.items():
         md.append(f'| {name} | {"" if cv is None else f"{cv:.2f}"} | {score:.1f} | {band(score)} |')
     md += ['', 'Strongly connected components: ' + '; '.join('{' + ', '.join(c) + '}' for c in components), '',
-           'Class names found in more than one service: ' +
+           'Type names found in more than one service: ' +
            ('; '.join(f'{n} ({", ".join(s)})' for n, s in sorted(duplicates.items())) or 'none')]
+    md += ['', 'Repeated names within domain packages: ' + (', '.join(sorted(domain_duplicates)) or 'none')]
     (OUT / 'microvalid.md').write_text('\n'.join(md) + '\n')
     (OUT / 'microvalid.svg').write_text(chart([(n, s) for n, (_, s) in tests.items()]))
     print('\n'.join(md))
