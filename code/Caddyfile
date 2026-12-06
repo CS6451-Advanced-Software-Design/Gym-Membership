@@ -7,3 +7,9 @@ http://monolith.localhost {
 http://microservices.localhost {
 	reverse_proxy gateway:8080
 }
+
+# Any other name, plain http://localhost included, would otherwise get an empty 200 from Caddy, which looks like a
+# working API but reached neither version. Say where to go instead
+:80 {
+	respond "Neither version answers here. Use http://monolith.localhost or http://microservices.localhost" 404
+}

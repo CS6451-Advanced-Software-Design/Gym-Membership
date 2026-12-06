@@ -2,7 +2,7 @@
 
 The Part 2 spec requires the **list of prompts** in the main body of the report. GenAI may bootstrap artefacts such as diagrams and code. It must **not** be used to improve the writing: the student voice must be audible.
 
-Every prompt went to Claude through Claude Code. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
+Entries 1–12 used Claude Code. Entries 13–19 used Codex. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
 
 | # | Date | Member | Prompt | Used for |
 | --- | --- | --- | --- | --- |
@@ -16,5 +16,14 @@ Every prompt went to Claude through Claude Code. Each row keeps the prompts that
 | 8 | 30 Nov | Bharat | "tell me my work to do in phase 2 and the flow of doing it (eg: if in some flow stage dinesh work is required also include that)" | A staged plan (agree, setup, domain, rules, undo, HTTP clients, endpoints, adapters, test together, merge) showing where DineshReddy, Chirag and Dhruv are needed |
 | 9 | 1 Dec | Bharat | "I am adding the domain and the ports to the Booking service. tell me what each port must promise and what order to build them in" | The build order (domain, then the types from other services, then storage ports, then the ports to Membership and Billing, then the use cases) and each port's contract, e.g. `recordBooking` refuses a Trial's third booking, `Billing.charge` never takes a credit, and every outbound port throws `ServiceUnavailableException` when the service is down |
 | 10 | 6 Dec | Chirag | "check the project status upto date again too before finalising this part of mine to be done in report" | Found that the Microservices workflow built Docker images for four services but not Billing; added Billing to the build matrix |
+| 11 | 6 Dec | Chirag | "start on all things left for me to do" | Wrote `report/part2/metrics/microvalid.py`, which computes the MicroValid tests from the service code with the formulas in the MicroValid source, and generated the metrics tables and chart for §5 |
+| 12 | 6 Dec | Chirag | "it was i think on purpose to keep railway costs near zero? see if without going over hobby plan we can keep it fixed" | Traced the 503 on the live gateway to cold starts (both Railway services sleep when idle); the gateway now retries GET and HEAD for up to 30 s while a service wakes (PR #218). Also re-applied the Railway config so deploys build from the folders after the reorg |
+| 13 | 6 Dec | Chirag | "help me continue my report", "lets start writing some sections too", "pick from evidence we have, and choose best theory, based on that write it up", then "yes write it" | Codex checked the measured graph, porting logs and first-invoice code, prepared the results display and drafted the §5.3 discussion |
+| 14 | 6 Dec | Chirag | "discussion language seems hard to follow, use humanizer skill and in general easier to follow" | Codex edited §5.3 for readability using the Humanizer skill |
+| 15 | 6 Dec | Chirag | "can we use pointers to explain each point we are focussion on in discussion", "remove specific commit reference", then "discussion our approach we will focus on these 5 questions" | Organised §5.3 into five discussion questions and shortened the Table 1 caption |
+| 16 | 6 Dec | Chirag | "Smaller fixes, all yours to make" with corrections to the discussion scope, metric coverage, method, limitations, citations and prompt-log style | Checked the scores against the script, completed §5 and corrected the prompt log |
+| 17 | 6 Dec | Chirag | "i did not understand clearly why entities got a 0.0 from report" | Clarified the duplicate-name rule and the separate 7.9 score in §5 |
+| 18 | 6 Dec | Chirag | "so we wrote the script? should we improve it?", then "lets do that based on that update everything" | Added the domain-package comparison to the script, regenerated the metrics and chart, and updated §5 |
+| 19 | 6 Dec | Chirag | "lets now focus on" §2.1 Key Properties of Microservices | Checked the monolith and service examples, prepared the evidence table and added references |
 
 Table: GenAI prompts (Part 2)
