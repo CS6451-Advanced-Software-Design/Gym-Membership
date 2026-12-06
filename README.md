@@ -21,7 +21,7 @@ Both versions start with one command, from [code/](code), with Docker running:
 
 Both answer the same URLs. Until every service is built, the microservices version also starts the monolith, which serves the routes no service has taken over yet (see [code/part2/microservices](code/part2/microservices/README.md#run-it)). `docker compose down` stops either one; add `-v` to delete their data too.
 
-A small proxy on port 80 gives each version its name; `*.localhost` always means this machine, so there is nothing to set up. Without Docker, the monolith also runs with `./mvnw spring-boot:run` from [code/part1/monolith](code/part1/monolith/README.md#running-it), at http://localhost:8080. The same Postman collection works with both, through the environments in [code/postman](code/postman).
+A small proxy on port 80 gives each version its name; `*.localhost` always means this machine, so there is nothing to set up. Plain http://localhost is neither version: it answers 404 and names the two. To check a request really went through the gateway, look for its `X-Gateway-Route` header, which names the service that answered. Without Docker, the monolith also runs with `./mvnw spring-boot:run` from [code/part1/monolith](code/part1/monolith/README.md#running-it), at http://localhost:8080. The same Postman collection works with both, through the environments in [code/postman](code/postman).
 
 ## Team
 
