@@ -57,6 +57,7 @@ Everyone also writes their own paragraph in §7, their own part of §8, and logs
 | [presentation/](presentation) | Our guest-lecture slides on Chen's approach |
 | [code/part2/microservices](../../code/part2/microservices/README.md) | The services, who owns them, and how they call each other |
 | [report/part1](../part1) | The Part 1 report, diagrams and metrics |
+| [papers/](papers) | MicroValid (Cojocaru, Uta and Oprescu, 2019), the metrics framework for §5: granularity, coupling and cohesion in §II-B |
 
 ## Build the PDF
 
