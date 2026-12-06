@@ -2,7 +2,7 @@
 
 The Part 2 spec requires the **list of prompts** in the main body of the report. GenAI may bootstrap artefacts such as diagrams and code. It must **not** be used to improve the writing: the student voice must be audible.
 
-Entries 1–12 used Claude Code. Entries 13–19 used Codex. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
+Entries 1–12 used Claude Code. Entries 13–23 used Codex. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
 
 | # | Date | Member | Prompt | Used for |
 | --- | --- | --- | --- | --- |
@@ -25,5 +25,9 @@ Entries 1–12 used Claude Code. Entries 13–19 used Codex. Each row keeps the 
 | 17 | 6 Dec | Chirag | "i did not understand clearly why entities got a 0.0 from report" | Clarified the duplicate-name rule and the separate 7.9 score in §5 |
 | 18 | 6 Dec | Chirag | "so we wrote the script? should we improve it?", then "lets do that based on that update everything" | Added the domain-package comparison to the script, regenerated the metrics and chart, and updated §5 |
 | 19 | 6 Dec | Chirag | "lets now focus on" §2.1 Key Properties of Microservices | Checked the monolith and service examples, prepared the evidence table and added references |
+| 20 | 6 Dec | Chirag | "Add a sentence before it that introduces it, and one after it that leads into Dhruv's §2.2" and match the Lewis and Fowler reference to Part 1 | Added the introduction and transition and formatted the access date and URL |
+| 21 | 6 Dec | Chirag | "Martin (1994): it has no URL and no "Available at" or "Accessed" part. Add both, using the same format." | Verified the Martin paper and added its URL and access date in Part 1 style |
+| 22 | 6 Dec | Chirag | "help me also write" §7 Contribution and §8 Reflection, with the work and lessons listed | Codex drafted the two personal sections using the porting and metrics records and the checks reported in PRs #218 and #219 |
+| 23 | 6 Dec | Chirag | "Either say "three" or name the pair you actually compared", clarify the eight-second restart and include the rest of PR #182 | Named the Member and Billing comparison, corrected the cold-start test sequence and expanded the contribution entry |
 
 Table: GenAI prompts (Part 2)
