@@ -1,10 +1,10 @@
-# Appendix: Guest-Lecture Slides {#appendix-slides .unnumbered}
+# Appendix: Paper Talk Slides {#appendix-slides .unnumbered}
 
 <!--
 Owner: Bharat. Made by report/part2/presentation/export.sh, so run that instead of editing this file.
 -->
 
-The slides from our guest lecture on Chen et al. (2017).
+The slides from our paper talk on Chen et al. (2017), given in class on 18 November 2026.
 
 ::: {.grid columns=2}
 ![](../presentation/slides/slide-01.jpg){width=100%}
