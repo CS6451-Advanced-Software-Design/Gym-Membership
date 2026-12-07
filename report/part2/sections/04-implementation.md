@@ -1,8 +1,8 @@
 # Implementation {#implementation}
 
-Five short excerpts show what actually changed in the code once the services were split: each one still answers the
-same REST API as the monolith, but now reaches the others only over HTTP, keeps its own data, and is wired together
-by the gateway and `code/compose.yaml`.
+These are five short pieces of code that show how the microservices actually work. Each one still does the same
+job it did in the monolith, but now the services talk to each other over HTTP instead of calling a method
+directly, and each service keeps its own data.
 
 ## A Service's Own REST API
 
@@ -14,11 +14,11 @@ public CheckInResponse checkIn(@PathVariable String memberId) {
 }
 ```
 
-*The Member service's own check-in endpoint, unchanged from Part 1 (`MemberController`)*
+*The Member service's own check-in endpoint, same as Part 1 (`MemberController`)*
 
-The controller is the same shape it always was: it takes the path variable, calls the inbound port
-(`CheckInUseCase`), and maps the result to a DTO. Nothing here knows that `checkIns.checkIn` now has to ask another
-service over HTTP before it can save anything; that's the point of keeping the port between them.
+This controller looks the same as before. It takes the member ID from the path, calls the `CheckInUseCase` port,
+and turns the result into a response. The controller doesn't know that checking in now has to call another
+service over HTTP first.
 
 ## One Service Calling Another Over HTTP
 
@@ -41,12 +41,12 @@ public CurrentMembership currentMembership(String memberId, LocalDateTime at) {
 }
 ```
 
-*`HttpMembershipGate`, the driven adapter Member uses for the check-in rule, now that `MembershipGate` can no longer
-read `memberships.json` directly*
+*`HttpMembershipGate`, how Member asks Membership if a member can check in, since it can't read
+`memberships.json` itself anymore*
 
-In the monolith this was one method call into `MembershipService`. Here it's two HTTP requests to the Membership
-service, wrapped in `Calls.call` so a 404, a 5xx or a timeout each turn into the right domain exception instead of a
-raw `RestClientException` leaking out of the adapter.
+In the monolith this was one call to `MembershipService`. Now it's two HTTP calls to the Membership service.
+`Calls.call` wraps both of them, so a 404, a 5xx, or no answer in time turns into the right exception, instead of
+a raw HTTP error leaking out.
 
 ## Each Service Keeping Its Own Data
 
@@ -64,12 +64,11 @@ private void write() {
 }
 ```
 
-*`JsonFileRepository.write()`, the generic adapter behind `members.json`, `check-ins.json` and every other service's
-own files*
+*`JsonFileRepository.write()`, used by every service to save its own JSON file*
 
-Each service got its own copy of this class rather than a shared library, on purpose: a bug or a version bump in one
-service's persistence can't break another's build. Writing to a temporary file and moving it into place means a
-crash mid-write never leaves a half-written `members.json` behind.
+Every service has its own copy of this class instead of one shared copy. We did that on purpose, so a bug in one
+service's storage code can't break another service's build. It writes to a temporary file first and only then
+moves it into place, so a crash halfway through a save can never leave a half-written file behind.
 
 ## The Gateway's Routes
 
@@ -86,11 +85,11 @@ return route("attendance", services.attendance(), interception,
                 "/plans", "/memberships/**", "/membership-checks"));
 ```
 
-*`RouteConfiguration`, one `RouterFunction` per service, tried in the order they're declared*
+*`RouteConfiguration`, one route per service, checked in this order*
 
-The API a client sees never changed: the gateway just decides which container answers each path. Routes that carve
-a path out of another service's prefix, like a member's own check-ins against the rest of `/members/**`, have to be
-listed before the broader route or they'd never be reached.
+The paths a client calls never changed. The gateway just decides which service answers each one. A smaller,
+more specific path, like a member's own check-ins, has to be listed before a bigger route like `/members/**`, or
+it would never get a turn.
 
 ## Running Everything Together
 
@@ -108,9 +107,9 @@ member:
   healthcheck: *healthcheck
 ```
 
-*Member's block in `code/compose.yaml`*
+*Member's part of `code/compose.yaml`*
 
-`docker compose up --build` from `code/` builds and starts every service, the gateway and the proxy that answers
-`microservices.localhost`. `MEMBERSHIP_URI` here is exactly the property `ServiceProperties` reads in
-`application.properties`; outside Compose it defaults to `localhost:8082`, so each service can also run and be
-tested completely on its own.
+Running `docker compose up --build` from `code/` starts every service, the gateway, and the proxy that answers
+`microservices.localhost`. `MEMBERSHIP_URI` here is the same setting `ServiceProperties` reads from
+`application.properties`. Outside Compose it defaults to `localhost:8082`, so each service still works fine on
+its own too.
