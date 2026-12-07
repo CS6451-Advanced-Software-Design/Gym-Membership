@@ -5,7 +5,7 @@ rules 3 to 5, read off a candidate microservice per surviving operation, then re
 mechanical once the DFD is right, and that's exactly where they helped most. Rule 1 (split an operation with two
 outputs) and rule 5 (merge operations with the same output) gave a plain, arguable reason for every merge we made,
 for example collapsing the premium surcharge, the late-cancellation fee and the no-show fee into one `charge
-booking fee` operation in [scheduling.md](../../porting/scheduling.md), rather than three services each doing one
+booking fee` operation in [scheduling.md](../porting/scheduling.md), rather than three services each doing one
 thing to the same invoice.
 
 What the method doesn't do is draw the DFD for you, or decide how many of its candidate microservices become one
@@ -22,11 +22,11 @@ it was weakest in practice. S6 (attendance) was first built against the design B
 4: Member would answer `/bookings/{id}/attended` and call Scheduling over HTTP. Once I actually drew step 4 and saw
 that Scheduling already owned both the booking and the Billing call the no-show fee needs, moving attendance there
 instead removed a whole cross-service hop with no data shared between two services. Nothing in Chen's rules told us
-which placement was better; it took Bharat and I talking it through and agreeing the second version was less
+which placement was better; it took Bharat and me talking it through and agreeing the second version was less
 coupling for the same functionality (scheduling.md diary, 2 Dec). A method that only purifies and condenses a
 diagram can't settle that kind of disagreement; it only narrows the argument to one page.
 
-Service Cutter (Gysel et al., 2016), which I covered in our paper talk on Chen's method, takes the opposite
+Service Cutter (Gysel et al. 2016), which I covered in our paper talk on Chen's method, takes the opposite
 approach to that same problem. Instead of a person reading operations and nouns off use cases, it scores 16 coupling
 criteria between every pair of entities (shared data, security level, structural volatility and so on) and clusters
 the resulting weighted graph automatically. That would have settled the attendance question by measuring it rather
