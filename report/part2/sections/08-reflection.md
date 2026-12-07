@@ -17,7 +17,24 @@ I tested the gateway by stopping the Membership service and sending a GET reques
 
 ## DineshReddy Mogili
 
-*To be written by DineshReddy.*
+Working on Member and Scheduling taught me that splitting a monolith up is less about the code and more about
+agreeing who owns what. I first built attendance into Member, which is what Bharat and I had planned before
+step 4 of Chen's method. Once I actually drew the diagram, I saw it fit much better under Scheduling instead,
+since that's where the booking and the Billing call already were. Redoing it after it was already built and
+tested was annoying, but it also taught me that drawing the diagram properly before writing code would have
+caught this earlier.
+
+Setting up the metrics job in CI was the part I learned the most from. I copied the shape of the monolith's own
+job, but I had to work out how a shared PMD ruleset actually resolves inside a Maven multi-module build. I also
+nearly shipped a script that would have crashed on the gateway, since it has no tests and makes no coverage
+report. Running it against the real build output before committing it is what caught that.
+
+I also learned not to just trust a green build. Reading the actual SonarCloud report line by line is what showed
+me the duplication flagged on Bharat's PR was old and on purpose, not a new bug, and that the right fix was a
+line in `pom.xml`, not a setting in SonarCloud itself.
+
+One thing I would do differently next time is agree a design with whoever else is affected before building it,
+not after. It would have saved me redoing the attendance feature.
 
 ## Dhruv Punj
 
