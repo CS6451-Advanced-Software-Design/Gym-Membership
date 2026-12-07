@@ -2,7 +2,7 @@
 
 The Part 2 spec requires the **list of prompts** in the main body of the report. GenAI may bootstrap artefacts such as diagrams and code. It must **not** be used to improve the writing: the student voice must be audible.
 
-Entries 1–12 used Claude Code. Entries 13–23 used Codex. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
+Entries 1–12 used Claude Code. Entries 13–23 used Codex. Entries 24–26 used Claude Code. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
 
 | # | Date | Member | Prompt | Used for |
 | --- | --- | --- | --- | --- |
@@ -29,5 +29,8 @@ Entries 1–12 used Claude Code. Entries 13–23 used Codex. Each row keeps the 
 | 21 | 6 Dec | Chirag | "Martin (1994): it has no URL and no "Available at" or "Accessed" part. Add both, using the same format." | Verified the Martin paper and added its URL and access date in Part 1 style |
 | 22 | 6 Dec | Chirag | "help me also write" §7 Contribution and §8 Reflection, with the work and lessons listed | Codex drafted the two personal sections using the porting and metrics records and the checks reported in PRs #218 and #219 |
 | 23 | 6 Dec | Chirag | "Either say "three" or name the pair you actually compared", clarify the eight-second restart and include the rest of PR #182 | Named the Member and Billing comparison, corrected the cold-start test sequence and expanded the contribution entry |
+| 24 | 7 Dec | Bharat | "I want you to create a system architecture diagram showing how an existing monolithic gym management application can be broken down into microservices." | The §3 diagram: redrew the PlantUML draft (gateway, the four services each with their own JSON files, and the calls between services) as a cleaner diagram. I checked each route, data file and call against the code before using it |
+| 25 | 7 Dec | Bharat | "Can you walk me through the entire diagram from the client to the services?" | Understood the diagram from the client through the gateway to each service, so I could write the §3 caption in my own words |
+| 26 | 7 Dec | Bharat | "Why does the Member service communicate directly with the Membership service instead of going through the API Gateway?" | Understood that the gateway only routes the client's requests, while services call each other directly over HTTP (the dashed arrows), which I explain in the caption |
 
 Table: GenAI prompts (Part 2)
