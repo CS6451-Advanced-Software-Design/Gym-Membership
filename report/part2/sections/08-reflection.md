@@ -21,4 +21,10 @@ I tested the gateway by stopping the Membership service and sending a GET reques
 
 ## Dhruv Punj
 
-*To be written by Dhruv.*
+Drawing the purified DFD for sign-up showed me something about my own code that I had missed in Part 1. `signUp()` looked like one use case, but once every job inside it became an oval, it touched four kinds of data that would end up in three services. In Part 1 the method was fine, because a method call can't fail halfway. In Part 2 it could. If Billing is down after the membership has been saved, the member has a membership they never paid for. Two services can't share a transaction, so I added an undo step that deletes the new membership again and returns a 503. I also moved every check before the first write, so a refused sign-up saves nothing in any service. I now think of a call to another service as something that can fail.
+
+The part that went better than I expected was the domain. The states, plans and `PlanFactory` moved into the service almost unchanged, and only the adapters around them were new. That is the point of the hexagon we built in Part 1, and this time I could see it pay off instead of just reading about it. The one domain change was that plans now check an `Applicant` instead of a stored `Member`, because members now live in DineshReddy's service.
+
+What didn't work as well was applying Chen's method one part at a time. Each of us drew our own feature, so *send message* appeared in four diagrams and the no-show fee was drawn in two different parts before we joined them. One diagram for the whole system, drawn together, would have shown the shared data sooner. The method also stops at candidates. Rule 5 told me to merge seven operations into *manage membership lifecycle*, but deciding what makes a service was still our own judgement. MicroValid later showed the cost of that judgement: Membership, Billing and Member all call each other (§5).
+
+A smaller lesson came from my folder move in PR #208. The code built fine, but Railway kept building the old paths and skipped every deploy until 6 December, because the Railway config change had to be applied by hand and nobody did it. Moving files in a repository can also break the deployment, so I should check that too after this kind of change.
