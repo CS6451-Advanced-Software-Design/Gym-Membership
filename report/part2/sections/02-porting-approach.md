@@ -36,12 +36,15 @@ business logic to a purified data flow diagram, condensing it with the merge rul
 services.
 -->
 
-*To be written by Dhruv.*
+Chen, Li and Li (2017) split a monolith by following its data instead of its classes. The idea is that if two operations produce the same kind of data, they belong together, and the place where the data changes hands is a good place to cut. The method has three steps. The first is done by hand and the other two follow fixed rules.
 
-<!--
-Dhruv's sketch: once it is drawn and saved in report/part2/sketches/, fix the date and remove these comment marks.
-![Chen's method in three steps, as I worked it out](../sketches/YYYY-MM-DD-chen-steps-dhruv.jpg){width=70%}
--->
+1. **Build a purified data flow diagram (DFD).** Draw every operation in the business logic as a verb (an oval) and every piece of data it reads or writes as a noun (a box). Data stores and external actors such as the database, the user or the clock are left out, so only operations and data remain. Rule 1 says an operation must be small enough to show a single processing step, and Rule 2 says operations and data must use names from the business logic.
+2. **Condense it into a decomposable DFD.** Rule 3 gives each operation only one output, and Rule 4 lets each data item come from only one type of operation. Rule 5 then merges operations of the same kind that produce the same type of data into one operation.
+3. **Identify candidate microservices.** Each remaining operation, together with its output data, is one candidate. The paper stresses that these are the most fine-grained candidates possible, not final services, so the designer still has to group them.
+
+The paper only takes the method as far as the candidates. We added a fourth step, grouping the candidates by which service owns the data (§2.4).
+
+![Chen's method in three steps, applied to our own operations](../sketches/2026-12-08-chen-steps-dhruv.jpg){width=65%}
 
 ## Applying It to Our Monolith {#applying-chen}
 
@@ -51,14 +54,29 @@ the whole system, the merges, and the candidates that come out. Use sign-up (UC1
 Evidence: report/part2/porting/membership.md, member.md, billing.md and scheduling.md.
 -->
 
-*To be written by Dhruv.*
+Each of us drew the purified DFD for the feature we built in Part 1. We worked from the use cases and the service classes, and then joined the four diagrams where they shared data. The full diagrams and merge logs are in `report/part2/porting/`. This section works through sign-up (UC1), because it touches the most data in the system.
 
-<!--
-Dhruv's sketches: once they are drawn and saved in report/part2/sketches/, fix the dates and remove these comment marks.
-![Sign-up split into operations and the data each one makes (purified DFD)](../sketches/YYYY-MM-DD-signup-dfd-dhruv.jpg){width=70%}
+**Step 1: the purified DFD.** In Part 1, `MembershipService.signUp()` did everything in one method: it registered the member, made the plan, checked the student ID, opened the membership, billed the first month, recorded the payment, credited the referrer and sent the welcome message. Rule 1 does not allow that, so I split it into one operation per job and drew the data each one produces. Drawn this way, the method turned out to touch four different kinds of data: a member, a plan, a membership and an invoice. In the code it had just looked like one long method. I drew the other Membership use cases the same way, which are freeze, unfreeze, cancel, pay arrears and the daily checks.
 
-![Merging operations with the same output, then the candidate services](../sketches/YYYY-MM-DD-candidates-dhruv.jpg){width=70%}
--->
+![Sign-up split into operations (ovals) and the data each one produces (boxes)](../sketches/2026-12-08-signup-dfd-dhruv.jpg){width=65%}
+
+**Step 2: condensing.** Rule 3 had already been met in step 1, because each operation now had one output. Rule 4 needed more thought, because seven operations produce a *membership*: open, record payment, freeze, unfreeze, cancel, restore and the daily check. I decided they are all one type, because each one moves the same membership from one state to another. That is the State pattern from Part 1 seen as data flow. Rule 5 then gave three merges:
+
+| # | Merged operations | Into | Output |
+| --- | --- | --- | --- |
+| M1 | open, record payment, freeze, unfreeze, cancel, restore, daily check | manage membership lifecycle | membership |
+| M2 | bill first month, bill final month | bill membership | invoice |
+| M3 | the four *send message* operations | send message | notification |
+
+Table: Rule 5 merges for the Membership part.
+
+**Step 3: candidates.** After condensing, the Membership part gave eight candidates, C1 to C8. Each one is an operation with its output: register member, create plan, check eligibility, manage membership lifecycle, bill membership, charge card, credit referral and send message.
+
+![Merging operations with the same output (M1 to M3), then the eight candidates](../sketches/2026-12-08-candidates-dhruv.jpg){width=65%}
+
+**Across the whole monolith.** The other three parts followed the same steps. Billing gave nine candidates (B1 to B9), Member gave five (A1 to A5) and Scheduling gave six (S1 to S6). Where two diagrams shared an operation, the candidate was the same. For example, *bill membership* (C5) is Billing's B6, *send message* appears in all four parts, and recording a no-show fee is the same *record charge* operation as Billing's B3. Once these duplicates are removed, the monolith gives about nineteen candidates, centred on five kinds of data: members, memberships, classes and bookings, charges and invoices, and notifications.
+
+Two things stood out. First, the method only looks at data, so it cannot tell when a candidate is too small to be a service on its own. *Check eligibility* only exists so that a membership can be opened. Second, the arrows that remain between candidates show where services will have to call each other. Membership needs an invoice from Billing at sign-up, and Billing needs the plan back from Membership to work out the price. §2.4 shows how we grouped the candidates into services, and §5 measures the effect of these cross-service calls.
 
 ## From Candidates to Our Five Services {#candidates-to-services}
 
