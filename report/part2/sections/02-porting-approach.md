@@ -68,8 +68,6 @@ Each of us drew the purified DFD for the feature we built in Part 1. We worked f
 | M2 | bill first month, bill final month | bill membership | invoice |
 | M3 | the four *send message* operations | send message | notification |
 
-Table: Rule 5 merges for the Membership part.
-
 **Step 3: candidates.** After condensing, the Membership part gave eight candidates, C1 to C8. Each one is an operation with its output: register member, create plan, check eligibility, manage membership lifecycle, bill membership, charge card, credit referral and send message.
 
 ![Merging operations with the same output (M1 to M3), then the eight candidates](../sketches/2026-12-08-candidates-dhruv.jpg){width=65%}
