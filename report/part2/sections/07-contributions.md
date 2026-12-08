@@ -10,7 +10,7 @@ I split `code/` into separate directories for the monolith and microservices, se
 
 ## Bharat Doodi
 
-*To be written by Bharat.*
+I shared the Scheduling service with Dinesh and worked on the booking rules, undo process, and calls to Membership and Billing (#195). I moved the booking domain out of the monolith (#198) and implemented the BookingService rules, including waitlists, late-cancellation fees, premium surcharges, and the saga used when Billing fails (#200). I also implemented undo using the Command pattern (#202), added HTTP clients for Membership and Billing so Booking no longer read their files directly (#203), and created the booking endpoints while keeping the same URLs as Part 1 (#204). I wrote 11 test classes for the booking functionality and tested the services together using Docker Compose. This exposed a gateway routing error, which I fixed in #207. I also updated the Scheduling Chen notes to include the saga and my diary entries (#205), and corrected the attendance diary entry (#206). For the report, I wrote §§1, 2.4, 3 and 8. I drafted the §3 architecture diagram with GenAI and recorded its use in §9.
 
 ## DineshReddy Mogili
 
