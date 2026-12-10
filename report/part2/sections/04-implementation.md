@@ -1,14 +1,115 @@
 # Implementation {#implementation}
 
-<!--
-Owner: DineshReddy. 3 marks. About 3 pages.
-Briefing: implementation excerpts to illustrate the microservices architecture.
-Show 4 or 5 short excerpts (at most about 15 lines each), each with 2 or 3 sentences on what it shows. For example:
-1. A service's own REST API, e.g. a controller.
-2. One service calling another over HTTP, e.g. HttpBilling in the Membership service.
-3. Each service keeping its own data, e.g. a JSON file repository.
-4. The API gateway's routes (RouteConfiguration).
-5. Running everything together with code/compose.yaml.
--->
+These are five short pieces of code that show how the microservices actually work. Each one still does the same
+job it did in the monolith, but now the services talk to each other over HTTP instead of calling a method
+directly, and each service keeps its own data.
 
-*To be written by DineshReddy.*
+## A Service's Own REST API
+
+```java
+@PostMapping("/members/{memberId}/check-ins")
+@ResponseStatus(HttpStatus.CREATED)
+public CheckInResponse checkIn(@PathVariable String memberId) {
+    return CheckInResponse.from(checkIns.checkIn(memberId));
+}
+```
+
+*The Member service's own check-in endpoint, same as Part 1 (`MemberController`)*
+
+This controller looks the same as before. It takes the member ID from the path, calls the `CheckInUseCase` port,
+and turns the result into a response. The controller doesn't know that checking in now has to call another
+service over HTTP first.
+
+## One Service Calling Another Over HTTP
+
+```java
+public CurrentMembership currentMembership(String memberId, LocalDateTime at) {
+    List<Membership> memberships = Calls.call(SERVICE, () -> membership.get()
+            .uri(uri -> uri.path("/memberships").queryParam("memberId", memberId).build())
+            .retrieve()
+            .body(MEMBERSHIPS));
+    String membershipId = (memberships == null ? List.<Membership>of() : memberships).stream()
+            .filter(current -> current.status() != MembershipStatus.CANCELLED)
+            .findFirst()
+            .map(Membership::membershipId)
+            .orElseThrow(() -> new NotFoundException("Current membership for member", memberId));
+    AccessJson access = Calls.call(SERVICE, () -> membership.get()
+            .uri(uri -> uri.path("/memberships/{membershipId}/access").queryParam("at", at).build(membershipId))
+            .retrieve()
+            .body(AccessJson.class));
+    return new CurrentMembership(membershipId, access.canCheckIn());
+}
+```
+
+*`HttpMembershipGate`, how Member asks Membership if a member can check in, since it can't read
+`memberships.json` itself anymore*
+
+In the monolith this was one call to `MembershipService`. Now it's two HTTP calls to the Membership service.
+`Calls.call` wraps both of them, so a 404, a 5xx, or no answer in time turns into the right exception, instead of
+a raw HTTP error leaking out.
+
+## Each Service Keeping Its Own Data
+
+```java
+private void write() {
+    try {
+        Path directory = file.toAbsolutePath().getParent();
+        Files.createDirectories(directory);
+        Path temporary = Files.createTempFile(directory, file.getFileName().toString(), ".tmp");
+        mapper.writerWithDefaultPrettyPrinter().writeValue(temporary.toFile(), entities.values());
+        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+    } catch (IOException exception) {
+        throw new UncheckedIOException("Could not write " + file, exception);
+    }
+}
+```
+
+*`JsonFileRepository.write()`, used by every service to save its own JSON file*
+
+Every service has its own copy of this class instead of one shared copy. We did that on purpose, so a bug in one
+service's storage code can't break another service's build. It writes to a temporary file first and only then
+moves it into place, so a crash halfway through a save can never leave a half-written file behind.
+
+## The Gateway's Routes
+
+```java
+return route("attendance", services.attendance(), interception,
+        "/members/{memberId}/check-ins", "/bookings/{bookingId}/attended", "/bookings/{bookingId}/no-show")
+        .and(route("scheduling", services.scheduling(), interception,
+                "/members/{memberId}/bookings/undo", "/classes/**", "/bookings/**"))
+        .and(route("member", services.member(), interception,
+                "/members/{memberId}"))
+        .and(route("billing", services.billing(), interception,
+                "/memberships/{membershipId}/invoices", "/billing-runs"))
+        .and(route("membership", services.membership(), interception,
+                "/plans", "/memberships/**", "/membership-checks"));
+```
+
+*`RouteConfiguration`, one route per service, checked in this order*
+
+The paths a client calls never changed. The gateway just decides which service answers each one. A smaller,
+more specific path, like a member's own check-ins, has to be listed before a bigger route like `/members/**`, or
+it would never get a turn.
+
+## Running Everything Together
+
+```yaml
+member:
+  build:
+    context: part2/microservices
+    args:
+      SERVICE: member
+  environment:
+    PORT: "8080"
+    MEMBERSHIP_URI: http://membership:8080
+  volumes:
+    - member-data:/data
+  healthcheck: *healthcheck
+```
+
+*Member's part of `code/compose.yaml`*
+
+Running `docker compose up --build` from `code/` starts every service, the gateway, and the proxy that answers
+`microservices.localhost`. `MEMBERSHIP_URI` here is the same setting `ServiceProperties` reads from
+`application.properties`. Outside Compose it defaults to `localhost:8082`, so each service still works fine on
+its own too.
