@@ -1,5 +1,6 @@
 package gym.gateway;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
@@ -8,6 +9,8 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -76,6 +79,30 @@ class GatewayApplicationTest {
                 .expectHeader().valueEquals("X-Gateway-Route", "billing");
 
         assertTrue(Duration.ofNanos(System.nanoTime() - start).compareTo(Duration.ofSeconds(1)) < 0);
+    }
+
+    @Test
+    void theRootShowsTheSameSwaggerUiAsTheMonolith() {
+        client().get().uri("/")
+                .exchange()
+                .expectStatus().is3xxRedirection()
+                .expectHeader().value("Location", location -> assertTrue(location.contains("swagger-ui")));
+        client().get().uri("/openapi.yaml")
+                .exchange()
+                .expectStatus().isOk();
+    }
+
+    @Test
+    void theSpecIsTheMonolithsWithTheGatewaysServers() throws IOException {
+        String gateway = Files.readString(Path.of("src/main/resources/static/openapi.yaml"));
+        String monolith = Files.readString(Path.of("../../../postman/specs/openapi.yaml"));
+
+        assertEquals(withoutServers(monolith), withoutServers(gateway));
+        assertTrue(gateway.contains("https://gym-microservices.up.railway.app"));
+    }
+
+    private static String withoutServers(String spec) {
+        return spec.substring(0, spec.indexOf("servers:\n")) + spec.substring(spec.indexOf("tags:\n"));
     }
 
     private RestTestClient client() {
