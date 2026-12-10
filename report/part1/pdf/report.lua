@@ -13,6 +13,8 @@
 -- holds more of them. Give each image a width (e.g. {width=100%}), which is then a share of its column.
 -- Landscape: a div such as ::: landscape ::: gets a page of its own turned sideways, for a diagram too wide to read
 -- at portrait width.
+-- References: give a figure an id, as in ![Caption](chart.svg){#fig:chart}, and write @fig:chart in the text. Typst
+-- then prints its number ("Figure 7"), so the text stays right when figures are added or moved.
 
 local REPOSITORY = 'https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/main/'
 
@@ -304,6 +306,12 @@ function Pandoc(document)
       end
       if div.classes:includes('landscape') then
         return landscape(div)
+      end
+    end,
+    Cite = function(cite)
+      local id = cite.citations[1].id
+      if #cite.citations == 1 and id:match('^fig:') then
+        return pandoc.RawInline('typst', '#ref(<' .. id .. '>)')
       end
     end,
   })
