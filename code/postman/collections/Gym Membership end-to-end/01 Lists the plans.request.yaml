@@ -1,0 +1,13 @@
+$kind: http-request
+id: 33f4a1eeb2e4165d1af9f3d5
+name: 01 Lists the plans
+method: GET
+url: '{{baseUrl}}/plans'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("200 with the plans", () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an("array").that.is.not.empty; });
+    language: text/javascript

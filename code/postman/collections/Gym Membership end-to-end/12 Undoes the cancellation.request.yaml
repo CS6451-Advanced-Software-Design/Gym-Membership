@@ -1,0 +1,13 @@
+$kind: http-request
+id: a443b3da5c1c567395b7b44c
+name: 12 Undoes the cancellation
+method: POST
+url: '{{baseUrl}}/members/{{memberId}}/bookings/undo'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("204, the cancellation undone", () => pm.response.to.have.status(204));
+    language: text/javascript

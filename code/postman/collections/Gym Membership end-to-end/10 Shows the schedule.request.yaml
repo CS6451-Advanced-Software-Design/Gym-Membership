@@ -1,0 +1,13 @@
+$kind: http-request
+id: 02682c7587c107b0ae48f80c
+name: 10 Shows the schedule
+method: GET
+url: '{{baseUrl}}/classes'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("200, the class has one place taken", () => { pm.response.to.have.status(200); const c = pm.response.json().find(c => c.classId === pm.collectionVariables.get("classId")); pm.expect(c.placesLeft).to.eql(c.capacity - 1); });
+    language: text/javascript

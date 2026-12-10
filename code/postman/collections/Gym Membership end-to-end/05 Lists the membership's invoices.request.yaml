@@ -1,0 +1,13 @@
+$kind: http-request
+id: 40cdd6f2c36ca383c048fa14
+name: 05 Lists the membership's invoices
+method: GET
+url: '{{baseUrl}}/memberships/{{membershipId}}/invoices'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("200, with the first invoice", () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.lengthOf.at.least(1); });
+    language: text/javascript

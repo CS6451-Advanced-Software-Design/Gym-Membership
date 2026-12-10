@@ -1,0 +1,13 @@
+$kind: http-request
+id: 86ae7cded52ce4b71d0dc622
+name: 06 Checks the member in
+method: POST
+url: '{{baseUrl}}/members/{{memberId}}/check-ins'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("201, checked in", () => pm.response.to.have.status(201));
+    language: text/javascript

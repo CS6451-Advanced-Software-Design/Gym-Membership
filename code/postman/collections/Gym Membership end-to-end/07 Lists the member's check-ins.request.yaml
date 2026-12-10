@@ -1,0 +1,13 @@
+$kind: http-request
+id: 8dd49d91d7d1f1ddc93b419d
+name: 07 Lists the member's check-ins
+method: GET
+url: '{{baseUrl}}/members/{{memberId}}/check-ins'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("200, one check-in", () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.lengthOf(1); });
+    language: text/javascript

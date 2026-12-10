@@ -1,0 +1,13 @@
+$kind: http-request
+id: 853dbe990a8731b09f447d84
+name: 13 Cancels the membership
+method: POST
+url: '{{baseUrl}}/memberships/{{membershipId}}/cancel'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("200, membership CANCELLED", () => { pm.response.to.have.status(200); pm.expect(JSON.stringify(pm.response.json())).to.include("CANCELLED"); });
+    language: text/javascript

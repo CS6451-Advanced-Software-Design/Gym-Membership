@@ -1,0 +1,13 @@
+$kind: http-request
+id: 2444d88d3699411b14947c75
+name: 11 Cancels the booking
+method: POST
+url: '{{baseUrl}}/bookings/{{bookingId}}/cancel'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("200, booking cancelled", () => pm.response.to.have.status(200));
+    language: text/javascript

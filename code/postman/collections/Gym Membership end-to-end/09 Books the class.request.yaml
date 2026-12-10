@@ -1,0 +1,19 @@
+$kind: http-request
+id: 6a6ed2306d0937619c2a1625
+name: 09 Books the class
+method: POST
+url: '{{baseUrl}}/classes/{{classId}}/bookings'
+body:
+  type: json
+  content: '{"memberId": "{{memberId}}"}'
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("201, a place, not the waitlist", () => { pm.response.to.have.status(201); pm.expect(pm.response.json().waitlistPosition).to.eql(0); });
+      pm.collectionVariables.set("bookingId", pm.response.json().bookingId);
+    language: text/javascript

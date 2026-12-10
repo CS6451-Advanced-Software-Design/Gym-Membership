@@ -1,0 +1,24 @@
+$kind: http-request
+id: 90bbb732c207317a083b638d
+name: 08 Adds a class
+method: POST
+url: '{{baseUrl}}/classes'
+body:
+  type: json
+  content: '{"name": "Spin", "startTime": "{{classStart}}", "capacity": 12, "premium": false}'
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("201, the class added", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("classId", pm.response.json().classId);
+    language: text/javascript
+  - type: beforeRequest
+    code: |
+      const start = new Date(Date.now() + 2 * 24 * 3600 * 1000); start.setUTCHours(9, 0, 0, 0);
+      pm.collectionVariables.set("classStart", start.toISOString().slice(0, 19));
+    language: text/javascript

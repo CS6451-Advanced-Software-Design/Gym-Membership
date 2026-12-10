@@ -17,6 +17,8 @@ The two versions keep separate data. Every service sleeps after about 5 minutes 
 
 The public [Postman workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api) has every endpoint, documented from the code, and sends to the live app by default. Pick the **mock** environment for Postman's saved examples, or the environment for the version you run: **monolith-local**, **microservices-local**, **monolith-prod** or **microservices-prod**. See [code/part1/monolith/README.md](code/part1/monolith/README.md#postman).
 
+**Check either version end to end:** the **Gym Membership end-to-end** collection, in the same workspace and in [code/postman/collections](code/postman/collections), signs someone up, checks them in, books and cancels a class, undoes the cancellation and cancels the membership. Each request passes the IDs it creates to the next and tests the response. Run it against any environment, e.g. `postman collection run "code/postman/collections/Gym Membership end-to-end" -e code/postman/environments/microservices-prod.environment.yaml`; both live versions pass all 14 checks.
+
 ![Booking a class, in the public Postman workspace, with its saved example response](report/part1/screenshots/postman.png)
 
 ## Run it

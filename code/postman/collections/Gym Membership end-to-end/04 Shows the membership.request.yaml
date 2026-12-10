@@ -1,0 +1,13 @@
+$kind: http-request
+id: 167faa99f52a090b03d821e5
+name: 04 Shows the membership
+method: GET
+url: '{{baseUrl}}/memberships/{{membershipId}}'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("200, still in TRIAL", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql("TRIAL"); });
+    language: text/javascript

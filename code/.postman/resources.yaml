@@ -2,6 +2,7 @@
 cloudResources:
   collections:
     ../postman/collections/Gym Membership API: 26816728-8229b64f-3b58-443e-8538-004cd2f66477
+    ../postman/collections/Gym Membership end-to-end: 26816728-c61947ea-2429-481d-b7f6-45fb5f2a8c8f
   environments:
     ../postman/environments/monolith-local.environment.yaml: 26816728-b33ba877-ff5e-4619-9c13-993be25051b4
     ../postman/environments/mock.environment.yaml: 26816728-bca93d11-a306-4b5c-998e-d74464a8c4d6

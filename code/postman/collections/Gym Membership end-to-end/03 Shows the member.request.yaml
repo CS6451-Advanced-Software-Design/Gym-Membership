@@ -1,0 +1,13 @@
+$kind: http-request
+id: e5566eb04dc879ba699a338e
+name: 03 Shows the member
+method: GET
+url: '{{baseUrl}}/members/{{memberId}}'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("200, the member who signed up", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().memberId).to.eql(pm.collectionVariables.get("memberId")); });
+    language: text/javascript

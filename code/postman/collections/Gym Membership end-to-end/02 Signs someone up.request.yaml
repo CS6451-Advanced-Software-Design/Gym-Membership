@@ -1,0 +1,26 @@
+$kind: http-request
+id: 451361661a83ad10118245b9
+name: 02 Signs someone up
+method: POST
+url: '{{baseUrl}}/memberships'
+body:
+  type: json
+  content: '{"name": "Demo Member", "email": "{{email}}", "plan": "MONTHLY"}'
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("201, membership in TRIAL", () => { pm.response.to.have.status(201); pm.expect(pm.response.json().membership.status).to.eql("TRIAL"); });
+      pm.test("First invoice paid", () => pm.expect(pm.response.json().firstInvoice.status).to.eql("PAID"));
+      const body = pm.response.json();
+      pm.collectionVariables.set("memberId", body.membership.memberId);
+      pm.collectionVariables.set("membershipId", body.membership.membershipId);
+    language: text/javascript
+  - type: beforeRequest
+    code: |
+      pm.collectionVariables.set("email", `demo.${Date.now()}@example.com`);
+    language: text/javascript
