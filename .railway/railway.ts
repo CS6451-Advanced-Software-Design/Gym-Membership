@@ -35,10 +35,36 @@ export default defineRailway(() => {
     env: { LOGGING_STRUCTURED_FORMAT_CONSOLE: "logstash", JAVA_TOOL_OPTIONS: jvm },
   });
 
-  // Part 2: the API gateway, built from code/part2/microservices/Dockerfile with SERVICE as the module (Railway passes a
-  // service's variables to the Dockerfile's ARGs). Like Compose, it sends every route to the monolith over Railway's
-  // private network until that route's service is deployed; then that *_URI points at the service instead
-  const internal = "http://${{gym-membership.RAILWAY_PRIVATE_DOMAIN}}:8080";
+  // Part 2: each microservice is built from code/part2/microservices/Dockerfile with SERVICE as the module (Railway
+  // passes a service's variables to the Dockerfile's ARGs), listens on 8080 and keeps its JSON files on a volume of its
+  // own. They reach each other over Railway's private network, with the same *_URI variables as compose.yaml
+  const at = (name: string) => `http://\${{${name}.RAILWAY_PRIVATE_DOMAIN}}:8080`;
+  const microservice = (name: string, uris: Record<string, string>) => {
+    const files = volume(`${name}-data`, { sizeMB: 500, region: "iad" });
+    return [
+      service(name, {
+        source: github(repo, { branch: "main", rootDirectory: "/code/part2/microservices", checkSuites: true }),
+        build: {
+          builder: "DOCKERFILE",
+          dockerfilePath: "Dockerfile",
+          watchPatterns: ["/code/part2/microservices/pom.xml", "/code/part2/microservices/Dockerfile", `/code/part2/microservices/${name}/**`],
+        },
+        healthcheck: "/actuator/health",
+        healthcheckTimeout: 120,
+        volumeMounts: { "/data": files },
+        deploy,
+        env: { SERVICE: name, PORT: "8080", LOGGING_STRUCTURED_FORMAT_CONSOLE: "logstash", JAVA_TOOL_OPTIONS: jvm, ...uris },
+      }),
+      files,
+    ];
+  };
+  const member = microservice("member", { MEMBERSHIP_URI: at("membership") });
+  const membership = microservice("membership", { MEMBER_URI: at("member"), BILLING_URI: at("billing") });
+  const scheduling = microservice("scheduling", { MEMBERSHIP_URI: at("membership"), BILLING_URI: at("billing") });
+  const billing = microservice("billing", { MEMBER_URI: at("member"), MEMBERSHIP_URI: at("membership") });
+
+  // The API gateway, the only public entry to the microservices. Marking a booking attended or a no-show goes to
+  // Scheduling (ATTENDANCE_URI), which owns the booking
   const gateway = service("gateway", {
     source: github(repo, { branch: "main", rootDirectory: "/code/part2/microservices", checkSuites: true }),
     build: {
@@ -53,18 +79,18 @@ export default defineRailway(() => {
       SERVICE: "gateway",
       LOGGING_STRUCTURED_FORMAT_CONSOLE: "logstash",
       JAVA_TOOL_OPTIONS: jvm,
-      MEMBER_URI: internal,
-      MEMBERSHIP_URI: internal,
-      ATTENDANCE_URI: internal,
-      SCHEDULING_URI: internal,
-      BILLING_URI: internal,
-      // The monolith sleeps too and takes about 15 s to wake, so the first GET waits for it instead of getting a 503
+      MEMBER_URI: at("member"),
+      MEMBERSHIP_URI: at("membership"),
+      ATTENDANCE_URI: at("scheduling"),
+      SCHEDULING_URI: at("scheduling"),
+      BILLING_URI: at("billing"),
+      // The services sleep too and take about 15 s to wake, so the first GET waits for them instead of getting a 503
       WAKE_TIMEOUT: "30s",
     },
   });
 
   return project("gym-membership", {
     variables: { managed: true },
-    resources: [monolith, gateway, data],
+    resources: [monolith, data, ...member, ...membership, ...scheduling, ...billing, gateway],
   });
 });
