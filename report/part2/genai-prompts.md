@@ -2,7 +2,7 @@
 
 The Part 2 spec requires the **list of prompts** in the main body of the report. GenAI may bootstrap artefacts such as diagrams and code. It must **not** be used to improve the writing: the student voice must be audible.
 
-Entries 1–18 used Claude Code. Entries 19–29 used Codex. Entries 30–38 used Claude Code. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
+Entries 1–18 used Claude Code. Entries 19–29 used Codex. Entries 30–40 used Claude Code. Each row keeps the prompts that shaped the output, in the member's own words; "…" marks follow-ups left out. The Part 1 log is in [../part1/genai-prompts.md](../part1/genai-prompts.md).
 
 | # | Date | Member | Prompt | Used for |
 | --- | --- | --- | --- | --- |

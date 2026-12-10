@@ -16,7 +16,7 @@ import org.springframework.web.servlet.function.ServerResponse;
  * Which service owns which URL. The paths are the monolith's own, so the API clients see doesn't change.
  *
  * <p>Routes are tried in order, so the ones that carve a path out of another service's prefix come first:
- * a member's check-ins and undo sit under /members, and a membership's invoices under /memberships.
+ * a member's booking undo sits under /members, and a membership's invoices under /memberships.
  * Every route passes through the same {@link RequestInterception}, the gateway's interception point.
  */
 @Configuration
@@ -25,11 +25,11 @@ public class RouteConfiguration {
     @Bean
     public RouterFunction<ServerResponse> routes(ServiceProperties services, RequestInterception interception) {
         return route("attendance", services.attendance(), interception,
-                "/members/{memberId}/check-ins", "/bookings/{bookingId}/attended", "/bookings/{bookingId}/no-show")
+                "/bookings/{bookingId}/attended", "/bookings/{bookingId}/no-show")
                 .and(route("scheduling", services.scheduling(), interception,
                         "/members/{memberId}/bookings/undo", "/classes/**", "/bookings/**"))
                 .and(route("member", services.member(), interception,
-                        "/members/{memberId}"))
+                        "/members/{memberId}", "/members/{memberId}/check-ins"))
                 .and(route("billing", services.billing(), interception,
                         "/memberships/{membershipId}/invoices", "/billing-runs"))
                 .and(route("membership", services.membership(), interception,

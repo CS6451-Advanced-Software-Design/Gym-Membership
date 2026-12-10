@@ -12,7 +12,8 @@ one real service. Step 1 took the longest, since it had to be drawn by hand from
 bit differently. We also had to add a step ourselves. Step 3 leaves six candidates (S1 to S6 in scheduling.md),
 but nothing in the paper says which of them should end up in the same service. We grouped them by which JSON file
 they write to, since two candidates writing to `bookings.json` can't really become two separate services. Chen et
-al. (2017) never talks about who owns which data; that extra step was something we added ourselves.
+al. (2017) never talks about who owns which data; that extra step was something we added ourselves, although
+the later journal version (Li et al., 2019) clusters operations with their data stores.
 
 The method also says nothing about which team member should own an operation once it has a home, and that's
 where it helped the least. Attendance (S6) was first built so that Member would answer `/bookings/{id}/attended`
