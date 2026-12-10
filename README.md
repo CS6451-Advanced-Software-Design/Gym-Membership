@@ -6,7 +6,16 @@ A monolithic (package-by-layer MVC + Hexagonal, with Interceptor) business tier 
 
 **The report:** the [final report PDF](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/releases/download/report-latest/report.pdf) is built from [report/part1/sections](report/part1/sections). Each release has the report as it stood at that version.
 
-**Try it, no setup needed:** the app is live at https://gym-monolith.up.railway.app, which opens its Swagger UI. The public [Postman workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api) has every endpoint, documented from the code, and sends to the live app by default. Pick the **mock** environment for Postman's saved examples, or the environment for the version you run: **monolith-local**, **microservices-local**, **monolith-prod** or **microservices-prod**. See [code/part1/monolith/README.md](code/part1/monolith/README.md#postman).
+**Try it, no setup needed:** both versions are live on [Railway](https://railway.com), as separate deployments that answer the same API:
+
+| Version | Live at | What runs there |
+| --- | --- | --- |
+| Monolith (Part 1) | https://gym-monolith.up.railway.app, which opens its Swagger UI | One service, `gym-membership`, with its JSON files on a volume |
+| Microservices (Part 2) | https://gym-microservices.up.railway.app, e.g. [/plans](https://gym-microservices.up.railway.app/plans) | Six Railway services: the API gateway, the only public one, in front of `member`, `membership`, `scheduling` and `billing`. Each service is its own deployment with its own volume, and they call each other over Railway's private network |
+
+The two versions keep separate data. Every service sleeps after about 5 minutes without traffic, so the first request after a quiet spell takes a few seconds while it wakes. Each response from the gateway has an `X-Gateway-Route` header naming the service that answered. Railway builds each service from [.railway/railway.ts](.railway/railway.ts) and redeploys it when a merge to main changes its folder and every check has passed; see [code/part2/microservices](code/part2/microservices/README.md#deployment).
+
+The public [Postman workspace](https://www.postman.com/spaceflight-geoscientist-47956182/gym-membership/collection/g5aqom5/gym-membership-api) has every endpoint, documented from the code, and sends to the live app by default. Pick the **mock** environment for Postman's saved examples, or the environment for the version you run: **monolith-local**, **microservices-local**, **monolith-prod** or **microservices-prod**. See [code/part1/monolith/README.md](code/part1/monolith/README.md#postman).
 
 ![Booking a class, in the public Postman workspace, with its saved example response](report/part1/screenshots/postman.png)
 
