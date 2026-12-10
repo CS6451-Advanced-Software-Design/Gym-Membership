@@ -19,7 +19,7 @@ where it helped the least. Attendance (S6) was first built so that Member would 
 and call Scheduling over HTTP, which is what Bharat and I had agreed before step 4. Once I actually drew step 4, I
 saw that Scheduling already had the booking and the Billing call the no-show fee needs, so moving attendance
 there removed a whole HTTP call with no data shared between the two services. Chen's rules didn't tell us which
-option was better; Bharat and me just had to talk it through and agree the second version made more sense
+option was better; Bharat and I just had to talk it through and agree the second version made more sense
 (scheduling.md diary, 2 Dec). A method that only simplifies a diagram can't make that kind of call for you.
 
 Service Cutter (Gysel et al. 2016), which I presented in our paper talk on Chen's method, works the opposite way.
