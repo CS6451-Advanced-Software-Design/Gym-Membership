@@ -74,11 +74,11 @@ moves it into place, so a crash halfway through a save can never leave a half-wr
 
 ```java
 return route("attendance", services.attendance(), interception,
-        "/members/{memberId}/check-ins", "/bookings/{bookingId}/attended", "/bookings/{bookingId}/no-show")
+        "/bookings/{bookingId}/attended", "/bookings/{bookingId}/no-show")
         .and(route("scheduling", services.scheduling(), interception,
                 "/members/{memberId}/bookings/undo", "/classes/**", "/bookings/**"))
         .and(route("member", services.member(), interception,
-                "/members/{memberId}"))
+                "/members/{memberId}", "/members/{memberId}/check-ins"))
         .and(route("billing", services.billing(), interception,
                 "/memberships/{membershipId}/invoices", "/billing-runs"))
         .and(route("membership", services.membership(), interception,
@@ -88,7 +88,7 @@ return route("attendance", services.attendance(), interception,
 *`RouteConfiguration`, one route per service, checked in this order*
 
 The paths a client calls never changed. The gateway just decides which service answers each one. A smaller,
-more specific path, like a member's own check-ins, has to be listed before a bigger route like `/members/**`, or
+more specific path, like a membership's invoices, has to be listed before a bigger route like `/memberships/**`, or
 it would never get a turn.
 
 ## Running Everything Together
