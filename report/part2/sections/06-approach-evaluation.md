@@ -32,6 +32,6 @@ still someone's judgement call, just made earlier instead of in one team convers
 one diagram that most of the team can read and trace back to a use case. Mazlami et al. (2017) sit somewhere in
 between the two: they also build a coupling graph, but from the monolith's real calls and shared tables instead
 of a hand-drawn diagram, so the grouping is measured rather than argued about, without needing Service Cutter's
-full scoring step first. For a team our size, where four people could sit down and agree on six services in one
+full scoring step first. For a team our size, where four people could sit down and agree on four services and a gateway in one
 afternoon, Chen's manual method was the right fit. If the gym system grew a lot bigger, this would be worth
 rethinking, since not every ownership question would stay a quick conversation.
