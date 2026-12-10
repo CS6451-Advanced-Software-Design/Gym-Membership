@@ -14,3 +14,6 @@ Keep each file under about 2 MB, so the report PDF stays small.
 
 | Date | Sketch | Drawn by | What it shows | Used in |
 | --- | --- | --- | --- | --- |
+| 8 Dec | [chen-steps](2026-12-08-chen-steps-dhruv.jpg) | Dhruv, made with GenAI (see §9) | Chen's three steps on our own operations | §2.2 |
+| 8 Dec | [signup-dfd](2026-12-08-signup-dfd-dhruv.jpg) | Dhruv, made with GenAI (see §9) | Sign-up split into operations and the data each makes | §2.3 |
+| 8 Dec | [candidates](2026-12-08-candidates-dhruv.jpg) | Dhruv, made with GenAI (see §9) | Merges M1 to M3 and the eight candidates | §2.3 |

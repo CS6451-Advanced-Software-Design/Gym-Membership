@@ -10,7 +10,7 @@ I split `code/` into separate directories for the monolith and microservices, se
 
 ## Bharat Doodi
 
-*To be written by Bharat.*
+I shared the Scheduling service with Dinesh and worked on the booking rules, undo process, and calls to Membership and Billing (#195). I moved the booking domain out of the monolith (#198) and implemented the BookingService rules, including waitlists, late-cancellation fees, premium surcharges, and the saga used when Billing fails (#200). I also implemented undo using the Command pattern (#202), added HTTP clients for Membership and Billing so Booking no longer read their files directly (#203), and created the booking endpoints while keeping the same URLs as Part 1 (#204). I wrote 11 test classes for the booking functionality and tested the services together using Docker Compose. This exposed a gateway routing error, which I fixed in #207. I also updated the Scheduling Chen notes to include the saga and my diary entries (#205), and corrected the attendance diary entry (#206). For the report, I wrote §§1, 2.4, 3 and 8. I drafted the §3 architecture diagram with GenAI and recorded its use in §9.
 
 ## DineshReddy Mogili
 
@@ -29,4 +29,4 @@ duplication. For the report, I drafted §4 and §6.
 
 ## Dhruv Punj
 
-*To be written by Dhruv.*
+I moved my Part 1 Membership feature into its own service (PRs #191 and #192). The domain classes, including the five states and the plan factory, came across almost unchanged. The service calls Member and Billing over HTTP instead of reading their repositories, it undoes a sign-up if Billing is down, and it keeps its own `memberships.json`. I wrote 16 test classes for it. I drew the Chen DFDs and merge log for Membership (PR #193), which became the template the other three parts followed, and presented the method in our paper talk (slides 8 to 14). I also split the repository into Part 1 and Part 2 folders (PR #208), merged the Scheduling branch into main (PR #209), simplified my code in both parts (PRs #210 and #211), and set up the Part 2 report sections, work split and PDF build (PRs #212 to #214). In the report I wrote §2.2 and §2.3 and made the three sketches in them with GenAI (logged in §9).

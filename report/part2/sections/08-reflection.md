@@ -13,7 +13,11 @@ I tested the gateway by stopping the Membership service and sending a GET reques
 
 ## Bharat Doodi
 
-*To be written by Bharat.*
+The biggest change I noticed when moving my Booking code from the monolith to its own service was how it communicated with Membership. In Part 1, BookingService could check a member's membership directly through MembershipRepository using a method call. It was quick, and I did not have to worry about the call failing halfway. In Part 2, this check became an HTTP request to the Membership service using HttpMemberships (#203). To handle this, I added a small saga to the booking process (#200). The system first records the booking with Membership, which counts it if the member is on a Trial and can be undone if something goes wrong, and only applies the premium surcharge at the end because a completed charge cannot simply be reversed. If the charge fails, the booking is handed back and the member receives a 503 response without keeping the booking.
+
+In Part 1, I had to mainly think about whether the method worked correctly. In Part 2, I also had to think about what could happen if another service failed after some work had already been completed. One thing that worked well was how I handled errors from other services. I used Calls.java (#203), following the same approach Dhruv used in Membership, to convert Membership and Billing errors into the same exceptions that were used in Part 1. This meant I did not have to rewrite my booking rules just because the system was now using HTTP calls instead of direct method calls. It also showed me that the Hexagonal Architecture from Part 1 was useful when moving towards microservices.
+
+However, testing each service separately was not enough to catch every problem. All the services passed their individual tests, but when I ran the full system using Docker Compose, every booking request through the gateway returned a 404 error. After investigating, I found that the gateway was still sending sign-up requests to the monolith instead of the correct service. I fixed this in PR #207. This taught me that some problems only become visible when all the services are running together, because that is when their connections and routing can be properly tested. In future projects, I will make sure to test the complete system early, rather than relying only on individual service tests.
 
 ## DineshReddy Mogili
 
@@ -38,4 +42,11 @@ not after. It would have saved me redoing the attendance feature.
 
 ## Dhruv Punj
 
-*To be written by Dhruv.*
+Drawing the purified DFD for sign-up showed me something about my own code that I had missed in Part 1. `signUp()` looked like one use case, but once every job inside it became an oval, it touched four kinds of data that would end up in three services. In Part 1 the method was fine, because a method call can't fail halfway. In Part 2 it could. If Billing is down after the membership has been saved, the member has a membership they never paid for. Two services can't share a transaction, so I added an undo step that deletes the new membership again and returns a 503. I also moved every check before the first write, so a refused sign-up saves nothing in any service. I now think of a call to another service as something that can fail.
+
+The part that went better than I expected was the domain. The states, plans and `PlanFactory` moved into the service almost unchanged, and only the adapters around them were new. That is the point of the hexagon we built in Part 1, and this time I could see it pay off instead of just reading about it. The one domain change was that plans now check an `Applicant` instead of a stored `Member`, because members now live in DineshReddy's service.
+
+What didn't work as well was applying Chen's method one part at a time. Each of us drew our own feature, so *send message* appeared in four diagrams and the no-show fee was drawn in two different parts before we joined them. One diagram for the whole system, drawn together, would have shown the shared data sooner. The method also stops at candidates. Rule 5 told me to merge seven operations into *manage membership lifecycle*, but deciding what makes a service was still our own judgement. MicroValid later showed the cost of that judgement: Membership, Billing and Member all call each other (§5).
+
+A smaller lesson came from my folder move in PR #208. The code built fine, but Railway kept building the old paths and skipped every deploy until 6 December, because the Railway config change had to be applied by hand and nobody did it. Moving files in a repository can also break the deployment, so I should check that too after this kind of change.
+
