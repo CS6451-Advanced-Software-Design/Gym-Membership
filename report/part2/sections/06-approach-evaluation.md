@@ -2,7 +2,7 @@
 
 Chen's method (Chen, Li and Li, 2017) gave us clear steps to follow: draw the purified DFD, condense it with
 rules 3 to 5, turn each operation that's left into a candidate microservice, then group them. The first three
-steps worked well, since they're mostly mechanical once the DFD is drawn correctly. Rule 1 and rule 5 gave us a
+steps worked well, since they're mostly mechanical once the DFD is drawn correctly. Rule 5 gave us a
 clear reason for merging the surcharge, the late fee and the no-show fee into one `charge booking fee` operation
 (see [scheduling.md](../porting/scheduling.md)), instead of three services each touching the same invoice.
 
