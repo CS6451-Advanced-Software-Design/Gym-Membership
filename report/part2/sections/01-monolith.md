@@ -17,7 +17,7 @@ We built our system as a Monolithic Architecture in which Java and the Spring Bo
 
 ![Part 1 package diagram: package by layer, with MVC, Hexagonal and the Interceptor](../architecture/monolith-package-diagram.svg){width=100%}
 
-![Part 1 class diagram, cut down to the main classes](../../part1/analysis/class-diagram.png){width=90%}
+![Part 1 class diagram, cut down to the main classes](../architecture/monolith-class-diagram.svg){width=100%}
 
 Overall, in Part 1, all features were developed inside one application which means that services could directly access repositories belonging to other features. For example, before booking a gym class, BookingService needed to check whether the member had a valid membership. To do this, it directly accessed MembershipRepository, which belongs to the Membership feature rather than Booking. Other features like Billing and Member also accessed data from other parts of the system. This created dependencies between different features. So, when moving towards Part 2 for separate services, it was not enough to simply divide the existing folders. We first needed to understand which data belonged to each feature and how the features depended on one another. Chen's method, explained in Section 2, helps us analyse these dependencies and identify how the system can be divided into separate services. The details of the monolith are in the Part 1 report: requirements in §4, architecture in §5, code in §8.
 
