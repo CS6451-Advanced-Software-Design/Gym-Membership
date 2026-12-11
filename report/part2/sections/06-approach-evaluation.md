@@ -36,33 +36,18 @@ full scoring step first. For a team our size, where four people could sit down a
 afternoon, Chen's manual method was the right fit. If the gym system grew a lot bigger, this would be worth
 rethinking, since not every ownership question would stay a quick conversation.
 
+```{=typst}
+#pagebreak(weak: true)
+```
+
 ## Why extraction required reengineering
 
-The monthly billing run shows where moving classes into separate builds would have broken the application.
-In Part 1, [`BillingAccountFactory`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part1/monolith/src/main/java/gym/service/BillingAccountFactory.java#L33)
-could read both the membership and member repositories. To work out a family discount, it could scan other
-memberships and look up their members in the same process. Once Member owned profiles and Membership owned
-plans and memberships, Billing lost direct access to both sets of records.
+Suppose two people in the same family join the gym a month apart. When we bill the second person, we need two facts to decide whether they qualify for the family discount: do they share a family ID, and who joined first? In the monolith, [Billing could look up both facts directly](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part1/monolith/src/main/java/gym/service/BillingAccountFactory.java#L33). After the split, each fact belonged to a different service.
 
-The [billing decomposition worksheet](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/porting/billing.md#L82)
-identified nine candidate operations across the billing feature. Eight went into the Billing service. The ninth,
-sending a notification, stayed behind a local adapter. Those eight counted responsibilities: selecting accounts
-to bill was a loop inside one method, while calculating a discount already involved several policy classes.
-Grouping charges, invoices and payment results under one owner let Billing settle an invoice locally.
+![Where Billing reads the same two facts before and after extraction. Arrows point from the caller to the source.](../architecture/billing-boundaries.svg){width=100%}
 
-Three services participate in the monthly run. Membership supplies membership and plan data, Member supplies
-profile data, and Billing calculates charges and issues invoices. Replacing every old repository lookup with an
-HTTP call would have repeated network requests inside the family-discount loop. We therefore changed the
-[account lookup for a billing run](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/billing/src/main/java/gym/billing/service/BillingAccountFactory.java#L48)
-to load memberships once, reuse the plan list and fetch each distinct member only when needed. Crossing a process
-boundary also introduced partial failure. At sign-up, for example, Membership can save a record before Billing
-becomes unavailable. The [first-invoice failure handler](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/membership/src/main/java/gym/membership/service/MembershipService.java#L155)
-removes that newly saved membership when the billing call reports service unavailability.
+**What we changed.** The old discount check could look up the same relative several times during a monthly run. Translating each lookup into an HTTP request would make Billing ask Member for the same profile repeatedly. Our [revised billing run](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/billing/src/main/java/gym/billing/service/BillingAccountFactory.java#L48) fetches the membership list once, reuses plan prices and remembers each profile it has already fetched. The discount rule stayed the same. A separate change handled failure: if Billing is unavailable during sign-up, [Membership removes the record it just saved](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/membership/src/main/java/gym/membership/service/MembershipService.java#L155).
 
-**If we rebuilt Part 1**, we would start with four business modules in one application and give each module
-ownership of its records. Billing would request the facts needed for a run through explicit Member and
-Membership interfaces. We would test that contract with a family whose members joined on different dates, and
-add an architecture test that rejects direct imports of another module's repositories. Each module could then
-be extracted as a service while retaining separate classes for invoices, discount policies and account lookup.
-HTTP adapters and failure handling would still need work; the billing rules and data ownership would already
-be in place.
+**What we grouped.** Our [billing worksheet](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/porting/billing.md#L82) identified nine operations. Eight belonged together in Billing because they work on the same account, charges and invoices. The ninth, sending a notification, used a local adapter. One operation could be a few lines of Java, such as selecting accounts to bill. Another, calculating a discount, used several policy classes.
+
+**What we would do differently.** We would build Part 1 as one application with four modules: Member, Membership, Scheduling and Billing. Each would own its records from the start. Billing would ask the other modules for the facts in the diagram through local interfaces. A test with two relatives and different join dates would check the discount; an architecture test would catch Billing reaching into another module’s repository. Later we could replace the local calls with HTTP and test what happens when a service is unavailable. The invoice and discount classes could stay together inside Billing.
