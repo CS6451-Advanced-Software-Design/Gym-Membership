@@ -4,11 +4,11 @@ Chen's method (Chen, Li and Li, 2017) gave us clear steps to follow: draw the pu
 rules 3 to 5, turn each operation that's left into a candidate microservice, then group them. The first three
 steps worked well, since they're mostly mechanical once the DFD is drawn correctly. Rule 5 gave us a
 clear reason for merging the surcharge, the late fee and the no-show fee into one `charge booking fee` operation
-(see [scheduling.md](../porting/scheduling.md)), instead of three services each touching the same invoice.
+(see [scheduling.md](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/porting/scheduling.md)), instead of three services each touching the same invoice.
 
 What the method doesn't help with is drawing the DFD in the first place, or deciding how many candidates become
 one real service. Step 1 took the longest, since it had to be drawn by hand from the Part 1 use cases and the old
-`BookingService`/`ScheduleService`/`AttendanceService` code, and someone else on the team might have drawn it a
+[`BookingService`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part1/monolith/src/main/java/gym/service/BookingService.java)/[`ScheduleService`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part1/monolith/src/main/java/gym/service/ScheduleService.java)/[`AttendanceService`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part1/monolith/src/main/java/gym/service/AttendanceService.java) code, and someone else on the team might have drawn it a
 bit differently. We also had to add a step ourselves. Step 3 leaves six candidates (S1 to S6 in scheduling.md),
 but nothing in the paper says which of them should end up in the same service. We grouped them by which JSON file
 they write to, since two candidates writing to `bookings.json` can't really become two separate services. Chen et
@@ -21,7 +21,7 @@ and call Scheduling over HTTP, which is what Bharat and I had agreed before step
 saw that Scheduling already had the booking and the Billing call the no-show fee needs, so moving attendance
 there removed a whole HTTP call with no data shared between the two services. Chen's rules didn't tell us which
 option was better; Bharat and I just had to talk it through and agree the second version made more sense
-(scheduling.md diary, 2 Dec). A method that only simplifies a diagram can't make that kind of call for you.
+([scheduling.md diary, 2 Dec](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/porting/scheduling.md)). A method that only simplifies a diagram can't make that kind of call for you.
 
 Service Cutter (Gysel et al. 2016), which I presented in our paper talk on Chen's method, works the opposite way.
 Instead of a person reading nouns and verbs off use cases, it scores 16 coupling rules between every pair of
