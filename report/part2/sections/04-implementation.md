@@ -14,9 +14,9 @@ public CheckInResponse checkIn(@PathVariable String memberId) {
 }
 ```
 
-*The Member service's own check-in endpoint, same as Part 1 (`MemberController`)*
+*The Member service's own check-in endpoint, same as Part 1 ([`MemberController`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/member/src/main/java/gym/member/controller/MemberController.java#L49))*
 
-This controller looks the same as before. It takes the member ID from the path, calls the `CheckInUseCase` port,
+This controller looks the same as before. It takes the member ID from the path, calls the [`CheckInUseCase`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/member/src/main/java/gym/member/port/in/CheckInUseCase.java) port,
 and turns the result into a response. The controller doesn't know that checking in now has to call another
 service over HTTP first.
 
@@ -41,11 +41,11 @@ public CurrentMembership currentMembership(String memberId, LocalDateTime at) {
 }
 ```
 
-*`HttpMembershipGate`, how Member asks Membership if a member can check in, since it can't read
+*[`HttpMembershipGate`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/member/src/main/java/gym/member/adapter/http/HttpMembershipGate.java#L33), how Member asks Membership if a member can check in, since it can't read
 `memberships.json` itself anymore*
 
-In the monolith this was one call to `MembershipService`. Now it's two HTTP calls to the Membership service.
-`Calls.call` wraps both of them, so a 404, a 5xx, or no answer in time turns into the right exception, instead of
+In the monolith this was one call to [`MembershipService`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part1/monolith/src/main/java/gym/service/MembershipService.java). Now it's two HTTP calls to the Membership service.
+[`Calls.call`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/member/src/main/java/gym/member/adapter/http/Calls.java) wraps both of them, so a 404, a 5xx, or no answer in time turns into the right exception, instead of
 a raw HTTP error leaking out.
 
 ## Each Service Keeping Its Own Data
@@ -64,7 +64,7 @@ private void write() {
 }
 ```
 
-*`JsonFileRepository.write()`, used by every service to save its own JSON file*
+*[`JsonFileRepository.write()`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/member/src/main/java/gym/member/adapter/persistence/JsonFileRepository.java#L98), used by every service to save its own JSON file*
 
 Every service has its own copy of this class instead of one shared copy. We did that on purpose, so a bug in one
 service's storage code can't break another service's build. It writes to a temporary file first and only then
@@ -85,7 +85,7 @@ return route("attendance", services.attendance(), interception,
                 "/plans", "/memberships/**", "/membership-checks"));
 ```
 
-*`RouteConfiguration`, one route per service, checked in this order*
+*[`RouteConfiguration`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/gateway/src/main/java/gym/gateway/RouteConfiguration.java#L26), one route per service, checked in this order*
 
 The paths a client calls never changed. The gateway just decides which service answers each one. A smaller,
 more specific path, like a membership's invoices, has to be listed before a bigger route like `/memberships/**`, or
@@ -107,9 +107,9 @@ member:
   healthcheck: *healthcheck
 ```
 
-*Member's part of `code/compose.yaml`*
+*Member's part of [`code/compose.yaml`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/compose.yaml#L34)*
 
-Running `docker compose up --build` from `code/` starts every service, the gateway, and the proxy that answers
-`microservices.localhost`. `MEMBERSHIP_URI` here is the same setting `ServiceProperties` reads from
-`application.properties`. Outside Compose it defaults to `localhost:8082`, so each service still works fine on
+Running `docker compose up --build` from [`code/`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/tree/v2.0.0/code) starts every service, the gateway, and the proxy that answers
+`microservices.localhost`. `MEMBERSHIP_URI` here is the same setting [`ServiceProperties`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/member/src/main/java/gym/member/adapter/http/ServiceProperties.java) reads from
+[`application.properties`](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/code/part2/microservices/member/src/main/resources/application.properties). Outside Compose it defaults to `localhost:8082`, so each service still works fine on
 its own too.

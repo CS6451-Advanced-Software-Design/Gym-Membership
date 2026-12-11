@@ -11,7 +11,15 @@ mkdir -p "$out"
 
 : > "$out/body.typ"
 for section in report/part2/sections/[0-9]*.md; do
+  # Scope compact spacing to the two sections whose final lines otherwise spill onto a new page.
+  case "$(basename "$section")" in
+    07-contributions.md) printf '#[\n#set par(leading: 0.48em, spacing: 0.8em)\n' >> "$out/body.typ" ;;
+    09-genai-prompts.md) printf '#[\n#set par(leading: 0.45em)\n' >> "$out/body.typ" ;;
+  esac
   pandoc "$section" --from markdown --to typst --lua-filter report/part1/pdf/report.lua --wrap none --columns 100000 >> "$out/body.typ"
+  case "$(basename "$section")" in
+    07-contributions.md|09-genai-prompts.md) printf '\n]\n' >> "$out/body.typ" ;;
+  esac
   printf '\n' >> "$out/body.typ"
 done
 
