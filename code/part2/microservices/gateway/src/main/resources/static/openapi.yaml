@@ -12,8 +12,8 @@ info:
     | Error | An [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem response. Its `detail` says what went wrong |
   version: "1.0"
 servers:
-- url: https://gym-microservices.up.railway.app
-  description: "The live API gateway on Railway, in front of the four microservices"
+- url: https://gym-microservices.appwrite.network
+  description: "The live API gateway on Appwrite, in front of the four microservices"
 - url: http://microservices.localhost
   description: "The microservices on this machine: docker compose up --build from code/"
 tags:

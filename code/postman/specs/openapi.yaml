@@ -12,8 +12,8 @@ info:
     | Error | An [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem response. Its `detail` says what went wrong |
   version: "1.0"
 servers:
-- url: https://gym-monolith.up.railway.app
-  description: "The live monolith on Railway, deployed from main"
+- url: https://gym-monolith.appwrite.network
+  description: "The live monolith on Appwrite, running the v2.0.0 release"
 - url: http://monolith.localhost
   description: "The monolith on this machine: docker compose up --build monolith from\
     \ code/"
