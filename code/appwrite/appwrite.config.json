@@ -1,0 +1,44 @@
+{
+    "projectId": "chirag-project-prod",
+    "endpoint": "https://sgp.cloud.appwrite.io/v1",
+    "functions": [
+        {
+            "$id": "gym-monolith",
+            "name": "Gym Membership: monolith",
+            "runtime": "java-25",
+            "path": "launcher",
+            "previewDomainTarget": "edge",
+            "previewDomainLabel": "gym-monolith",
+            "entrypoint": "Index.java",
+            "execute": ["any"],
+            "enabled": true,
+            "logging": true,
+            "events": [],
+            "schedule": "",
+            "timeout": 90,
+            "commands": "",
+            "scopes": [],
+            "buildSpecification": "s-2vcpu-2gb",
+            "runtimeSpecification": "s-2vcpu-2gb"
+        },
+        {
+            "$id": "gym-microservices",
+            "name": "Gym Membership: microservices",
+            "runtime": "java-25",
+            "path": "launcher",
+            "previewDomainTarget": "edge",
+            "previewDomainLabel": "gym-microservices",
+            "entrypoint": "Index.java",
+            "execute": ["any"],
+            "enabled": true,
+            "logging": true,
+            "events": [],
+            "schedule": "",
+            "timeout": 90,
+            "commands": "",
+            "scopes": [],
+            "buildSpecification": "s-2vcpu-2gb",
+            "runtimeSpecification": "s-4vcpu-4gb"
+        }
+    ]
+}

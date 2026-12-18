@@ -41,7 +41,7 @@ CI runs each kind as its own check (**Monolith: Unit tests**, **Monolith: Integr
 | --- | --- |
 | **Monolith: Metrics** | Line coverage below 90%, or PMD's `GodClass` or `CouplingBetweenObjects` coming back (§9 removed them). It also runs CK and the [SonarQube Cloud](https://sonarcloud.io/project/overview?id=CS6451-Advanced-Software-Design_Gym-Membership) scan, which reuses the merged coverage |
 | **SonarCloud Code Analysis** | SonarQube's quality gate on the new code |
-| **Monolith: Docker build** | A `code/part1/monolith/Dockerfile` that no longer builds, caught on the PR instead of on Railway after the merge |
+| **Monolith: Docker build** | A `code/part1/monolith/Dockerfile` that no longer builds, caught on the PR instead of after the merge |
 
 ## Postman
 
@@ -52,12 +52,12 @@ Postman is our front end. Everything is in the public [Gym Membership workspace]
 | `specs/openapi.yaml` | The OpenAPI spec | Generated from the Javadoc on the controllers and DTOs, never edited by hand. `OpenApiSpecIT` fails the build when it's out of date |
 | `collections/Gym Membership API` | Every endpoint, ready to send, with its docs, fields and real example responses | Generated from the spec, never edited by hand |
 | `environments/monolith-local.environment.yaml` | `baseUrl` for the monolith on this machine, http://monolith.localhost | By hand |
-| `environments/monolith-prod.environment.yaml` | `baseUrl` for the live monolith on Railway, https://gym-monolith.up.railway.app. The collection already defaults to it, so this is only needed to switch back from another environment | By hand |
+| `environments/monolith-prod.environment.yaml` | `baseUrl` for the live monolith on Appwrite, https://gym-monolith.appwrite.network. The collection already defaults to it, so this is only needed to switch back from another environment | By hand |
 | `environments/microservices-local.environment.yaml` | `baseUrl` for the microservices' gateway on this machine, http://microservices.localhost | By hand |
-| `environments/microservices-prod.environment.yaml` | `baseUrl` for the live microservices' gateway on Railway, https://gym-microservices.up.railway.app | By hand |
+| `environments/microservices-prod.environment.yaml` | `baseUrl` for the live microservices' gateway on Appwrite, https://gym-microservices.appwrite.network | By hand |
 | `environments/mock.environment.yaml` | `baseUrl` for the workspace's public mock server, which answers every request with its saved example, so the API can be tried without the app. Add the header `x-mock-response-code: 404` to get an error example instead | By hand |
 
-The app also serves the spec at `/v3/api-docs` and a browsable version, built from the same Javadoc, at its root address. Live, that is https://gym-monolith.up.railway.app/v3/api-docs and https://gym-monolith.up.railway.app:
+The app also serves the spec at `/v3/api-docs` and a browsable version, built from the same Javadoc, at its root address. Live, that is https://gym-monolith.appwrite.network/v3/api-docs and https://gym-monolith.appwrite.network:
 
 ![Swagger UI showing the API overview and the Memberships, Billing, Bookings and Members endpoints](../../../report/part1/screenshots/swagger-ui.png)
 
@@ -72,23 +72,14 @@ The app also serves the spec at `/v3/api-docs` and a browsable version, built fr
 
 ## Deploying
 
-The app runs on [Railway](https://gym-monolith.up.railway.app/swagger-ui.html) and redeploys when a merge to `main` changes `code/part1/monolith/src/main`, `pom.xml` or the `Dockerfile`, once every check on the commit has passed:
+The live app is at https://gym-monolith.appwrite.network. It is the jar from the v2.0.0 release, started by an Appwrite Function; see [code/appwrite](../../appwrite/README.md). Until 18 December 2026 it ran on Railway, which built this folder's `Dockerfile` on every merge to `main`; that setup is in the [v2.0.0 tag](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/tree/v2.0.0/.railway).
 
 | Path | What it is |
 | --- | --- |
-| `code/part1/monolith/Dockerfile` | Builds the jar with Maven, then runs it on a Java 21 JRE. Tests and reports are skipped, since CI already ran them |
-| `.railway/railway.ts` | The Railway project as code: the service built from `code/part1/monolith/` on `main`, its health check on `/actuator/health`, and the `gym-data` volume mounted at `/data` for the JSON files |
-| `.github/workflows/deploy-check.yml` | **Deploy check**: when Railway reports a deploy to GitHub as successful, polls the live app's `/actuator/info` until it reports the deployed commit. It runs after the deploy, not on the push, because Railway waits for every check on a commit before it deploys |
-| `server.port=${PORT:8080}` | In `application.properties`, so the app listens on the port Railway gives it |
-| `LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash` | Set on the service in `railway.ts`, so the app logs JSON on Railway. Railway colours each line by its level, and every use-case call carries `useCase`, `operation`, `outcome` and `durationMs`, so a search like `@outcome:failed` lists the failed calls. Run locally, the app keeps the readable format |
-
-To change the Railway setup, edit `.railway/railway.ts`, then from the repository root:
-
-```
-npm install --prefix .railway
-railway config plan    # preview the changes
-railway config apply   # apply them
-```
+| `code/part1/monolith/Dockerfile` | Builds the jar with Maven, then runs it on a Java 21 JRE. Compose uses it; tests and reports are skipped, since CI already ran them |
+| `server.port=${PORT:8080}` | In `application.properties`, so the app listens on the port its host gives it |
+| `server.forward-headers-strategy=framework` | In `application.properties`, so redirects and the spec's server address follow the host's `X-Forwarded` headers |
+| `LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash` | When set, the app logs JSON, and every use-case call carries `useCase`, `operation`, `outcome` and `durationMs`. Run locally, the app keeps the readable format |
 
 Build and run the image locally with `docker build -t gym-membership code/part1/monolith && docker run -p 8080:8080 gym-membership`.
 

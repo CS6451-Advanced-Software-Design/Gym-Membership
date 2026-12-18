@@ -98,7 +98,7 @@ class GatewayApplicationTest {
         String monolith = Files.readString(Path.of("../../../postman/specs/openapi.yaml"));
 
         assertEquals(withoutServers(monolith), withoutServers(gateway));
-        assertTrue(gateway.contains("https://gym-microservices.up.railway.app"));
+        assertTrue(gateway.contains("https://gym-microservices.appwrite.network"));
     }
 
     private static String withoutServers(String spec) {

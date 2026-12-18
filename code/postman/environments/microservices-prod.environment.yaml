@@ -1,7 +1,7 @@
 name: microservices-prod
 values:
   - key: baseUrl
-    value: 'https://gym-microservices.up.railway.app'
+    value: 'https://gym-microservices.appwrite.network'
     enabled: true
     type: default
-    description: The live microservices on Railway, through their gateway, deployed from main
+    description: The live microservices on Appwrite, through their gateway, running the v2.0.0 release
